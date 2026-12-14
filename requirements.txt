@@ -1,0 +1,6 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+Flask-Cors>=4.0
+itsdangerous>=2.1
+psycopg2-binary>=2.9   # only needed for PostgreSQL
+gunicorn>=23.0

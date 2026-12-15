@@ -1,0 +1,2226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmritiCare — AI Cognitive Gaming &amp; Dementia Assistance Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f5f7f4;
+      --bg-card: #ffffff;
+      --bg-soft: #eef3ed;
+      --text-main: #18271e;
+      --text-muted: #4c6254;
+      --primary: #216e57;
+      --primary-hover: #185442;
+      --accent: #d97706;
+      --border-col: #d4e0d8;
+      --ring-col: rgba(33, 110, 87, 0.25);
+    }
+    [data-theme="ocean"] {
+      --bg-page: #f2f6f9;
+      --bg-card: #ffffff;
+      --bg-soft: #e6eff5;
+      --text-main: #0f2537;
+      --text-muted: #466178;
+      --primary: #0d6e8a;
+      --primary-hover: #095268;
+      --accent: #e06d3b;
+      --border-col: #cde0ec;
+      --ring-col: rgba(13, 110, 138, 0.25);
+    }
+    [data-theme="contrast"] {
+      --bg-page: #ffffff;
+      --bg-card: #ffffff;
+      --bg-soft: #f0f2f7;
+      --text-main: #090d16;
+      --text-muted: #2a3347;
+      --primary: #143678;
+      --primary-hover: #0d2554;
+      --accent: #b45309;
+      --border-col: #1e293b;
+      --ring-col: rgba(20, 54, 120, 0.35);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-col);
+    }
+    .theme-soft {
+      background-color: var(--bg-soft);
+    }
+    .theme-primary-btn {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+    .theme-primary-btn:hover {
+      background-color: var(--primary-hover);
+    }
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+    .theme-border {
+      border-color: var(--border-col);
+    }
+    .game-card-flip {
+      transition: transform 0.25s ease, background-color 0.2s ease;
+    }
+    .game-card-flip:active {
+      transform: scale(0.96);
+    }
+    @keyframes pulseAlarm {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      50% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+    }
+    .alarm-pulse {
+      animation: pulseAlarm 1.4s infinite;
+    }
+    .leaflet-container {
+      z-index: 10;
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 theme-card border-b shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-sm" style="background: var(--primary);">
+          <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight" id="brand-title">SmritiCare</h1>
+            <span id="online-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="online-label">Online &amp; Encrypted</span>
+            </span>
+          </div>
+          <p class="text-xs theme-text-muted hidden sm:block" id="brand-subtitle">AI Cognitive Gaming &amp; Dementia Care Companion</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Switcher -->
+        <select id="lang-select" aria-label="Language" class="h-10 px-3 rounded-xl border theme-border bg-white text-slate-900 text-sm font-semibold focus:outline-none">
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+        </select>
+
+        <!-- Theme Switcher -->
+        <select id="theme-select" aria-label="Color Theme" class="h-10 px-3 rounded-xl border theme-border bg-white text-slate-900 text-sm font-semibold focus:outline-none">
+          <option value="sage">Sage Ivory</option>
+          <option value="ocean">Ocean Calm</option>
+          <option value="contrast">High Contrast</option>
+        </select>
+
+        <!-- Voice Assistant Button -->
+        <button id="voice-cmd-btn" type="button" class="h-10 px-3.5 rounded-xl theme-soft border theme-border font-semibold text-sm flex items-center gap-1.5 hover:opacity-90">
+          <i data-lucide="mic" class="w-4 h-4"></i>
+          <span id="voice-btn-label" class="hidden md:inline">Voice</span>
+        </button>
+
+        <!-- Offline / Online Simulation Toggle -->
+        <button id="toggle-network-btn" type="button" class="h-10 px-3 rounded-xl border theme-border bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50">
+          <span id="network-btn-label">Test Offline</span>
+        </button>
+
+        <!-- User Pill / Logout -->
+        <div id="user-header-pill" class="hidden items-center gap-2 pl-2 border-l theme-border">
+          <span id="header-user-name" class="text-sm font-bold"></span>
+          <span id="header-user-role" class="text-xs px-2 py-0.5 rounded-full theme-soft font-semibold"></span>
+          <button id="logout-btn" type="button" class="h-9 px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100">
+            <span id="logout-label">Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Navigation (Shown when logged in) -->
+    <nav id="main-nav" class="hidden border-t theme-border bg-white/90 backdrop-blur">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
+        <button data-tab="home" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="home" class="w-4 h-4"></i><span data-i18n="nav_home">Home</span>
+        </button>
+        <button data-tab="games" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="gamepad-2" class="w-4 h-4"></i><span data-i18n="nav_games">4 AI Games</span>
+        </button>
+        <button data-tab="meds" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="pill" class="w-4 h-4"></i><span data-i18n="nav_meds">Pills &amp; Alarms</span>
+        </button>
+        <button data-tab="location" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="map-pin" class="w-4 h-4"></i><span data-i18n="nav_location">Location &amp; Route</span>
+        </button>
+        <button data-tab="doctors" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="stethoscope" class="w-4 h-4"></i><span data-i18n="nav_doctors">Consult Doctor</span>
+        </button>
+        <button data-tab="caregiver" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="activity" class="w-4 h-4"></i><span data-i18n="nav_caregiver">Caregiver &amp; Alerts</span>
+        </button>
+        <button data-tab="profile" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="user-round" class="w-4 h-4"></i><span data-i18n="nav_profile">Patient Details</span>
+        </button>
+        <button data-tab="admin" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="database" class="w-4 h-4"></i><span data-i18n="nav_admin">SQL &amp; Sync</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Toast / Login Success Banner Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Active Alarm Fullscreen Modal -->
+  <div id="alarm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-card rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl alarm-pulse border-4 border-amber-500">
+      <div class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+        <i data-lucide="bell-ring" class="w-10 h-10"></i>
+      </div>
+      <p class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-1" id="alarm-type-badge">Medication Alarm</p>
+      <h2 id="alarm-title" class="text-2xl sm:text-3xl font-extrabold mb-2">Time for Donepezil 5mg</h2>
+      <p id="alarm-desc" class="text-base theme-text-muted mb-6">Take 1 tablet after breakfast with water.</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="alarm-taken-btn" type="button" class="h-14 rounded-2xl theme-primary-btn font-bold text-base shadow-md">
+          ✓ Mark Taken
+        </button>
+        <button id="alarm-snooze-btn" type="button" class="h-14 rounded-2xl bg-slate-100 text-slate-800 font-bold text-base border theme-border hover:bg-slate-200">
+          Snooze 10m
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+    <!-- AUTH VIEW (Login / Signup) -->
+    <section id="auth-view" class="max-w-4xl mx-auto grid md:grid-cols-2 gap-6 items-stretch">
+      <div class="theme-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-sm" style="background: linear-gradient(145deg, var(--bg-soft), var(--bg-card));">
+        <div>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-4 bg-white border theme-border">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+            <span data-i18n="auth_badge">Offline-First &amp; AES-Encrypted</span>
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3" data-i18n="auth_hero_title">Gentle, Intelligent Daily Care for Memory &amp; Safety</h2>
+          <p class="text-sm sm:text-base theme-text-muted mb-6" data-i18n="auth_hero_desc">Adaptive AI brain games, regional voice guidance, pill alarms, live safe-zone route tracking, and doctor consultations in one calm interface.</p>
+          <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border theme-border">
+              <i data-lucide="sparkles" class="w-5 h-5 text-amber-600 shrink-0"></i>
+              <span data-i18n="auth_feat_1">4 Adaptive Cognitive Games (Memory, Attention, Language, Visuospatial)</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border theme-border">
+              <i data-lucide="map-pinned" class="w-5 h-5 text-emerald-700 shrink-0"></i>
+              <span data-i18n="auth_feat_2">GPS Safe-Zone &amp; Voice Route Back Home</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border theme-border">
+              <i data-lucide="alarm-clock" class="w-5 h-5 text-sky-700 shrink-0"></i>
+              <span data-i18n="auth_feat_3">Smart Pill Alarms, Doctor Directory &amp; Caregiver Alerts</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t theme-border">
+          <p class="text-xs font-bold uppercase tracking-wider theme-text-muted mb-2" data-i18n="quick_demo_label">1-Click Demo Login:</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="patient@smriticare.in" data-pass="care123">Patient (Raghavendra)</button>
+            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="caregiver@smriticare.in" data-pass="care123">Caregiver (Ananya)</button>
+            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="creator@smriticare.in" data-pass="admin123">App Creator / SQL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="theme-card rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex rounded-2xl p-1 theme-soft mb-6">
+          <button id="show-login-tab" type="button" class="flex-1 py-2.5 rounded-xl font-bold text-sm bg-white shadow-sm" data-i18n="login_btn">Login</button>
+          <button id="show-signup-tab" type="button" class="flex-1 py-2.5 rounded-xl font-bold text-sm theme-text-muted" data-i18n="signup_btn">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold mb-1.5" for="login-email" data-i18n="email_label">Email Address</label>
+            <input id="login-email" type="email" required value="patient@smriticare.in" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1.5" for="login-password" data-i18n="password_label">Password</label>
+            <input id="login-password" type="password" required value="care123" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
+          </div>
+          <div id="login-status-box" class="hidden p-3.5 rounded-xl text-sm font-bold"></div>
+          <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-base shadow-sm transition" data-i18n="login_submit">Sign In Securely</button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" class="hidden space-y-4">
+          <div>
+            <label class="block text-sm font-bold mb-1.5" for="signup-name" data-i18n="full_name_label">Full Name</label>
+            <input id="signup-name" type="text" required placeholder="e.g., Lakshmi Narayana" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1.5" for="signup-email" data-i18n="email_label">Email Address</label>
+            <input id="signup-email" type="email" required placeholder="name@example.com" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-sm font-bold mb-1.5" for="signup-role" data-i18n="role_label">Role</label>
+              <select id="signup-role" class="w-full h-12 px-3 rounded-xl border theme-border bg-white text-slate-900 font-semibold">
+                <option value="Patient">Patient</option>
+                <option value="Caregiver">Caregiver</option>
+                <option value="Clinician">Clinician / Admin</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1.5" for="signup-password" data-i18n="password_label">Password</label>
+              <input id="signup-password" type="password" required minlength="4" placeholder="••••••" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none" />
+            </div>
+          </div>
+          <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-base shadow-sm transition" data-i18n="signup_submit">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- APP SHELL (Tabs shown after login) -->
+    <section id="app-shell" class="hidden space-y-6">
+      <!-- Login Success Banner -->
+      <div id="login-success-banner" class="hidden rounded-2xl p-4 bg-emerald-50 border border-emerald-300 text-emerald-900 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600 shrink-0"></i>
+          <div>
+            <p class="font-extrabold text-sm sm:text-base" id="login-success-text">Login Successful!</p>
+            <p class="text-xs text-emerald-800" id="login-success-sub">Session authenticated and logged to SQL Audit Trail.</p>
+          </div>
+        </div>
+        <button id="dismiss-login-banner" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-emerald-200">OK</button>
+      </div>
+
+      <!-- TAB 1: HOME -->
+      <div id="tab-home" class="tab-panel space-y-6">
+        <div class="theme-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6" style="background: linear-gradient(135deg, var(--bg-soft), var(--bg-card));">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider mb-1" style="color: var(--primary);" id="home-date-str"></p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2" id="home-greeting">Namaste, Raghavendra Rao</h2>
+            <p class="text-sm sm:text-base theme-text-muted max-w-2xl" id="home-ai-summary">Adaptive AI Coach recommends Level 3 (5-minute session) today based on your 88% accuracy baseline.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="speak-summary-btn" type="button" class="h-12 px-5 rounded-2xl theme-primary-btn font-bold text-sm flex items-center gap-2 shadow-sm">
+              <i data-lucide="volume-2" class="w-5 h-5"></i>
+              <span data-i18n="read_aloud">Read Aloud</span>
+            </button>
+            <button data-jump="games" type="button" class="h-12 px-5 rounded-2xl bg-white border theme-border font-bold text-sm flex items-center gap-2 hover:bg-slate-50">
+              <i data-lucide="play" class="w-5 h-5 text-amber-600"></i>
+              <span data-i18n="start_training">Start Brain Games</span>
+            </button>
+            <button id="home-open-ai-btn" type="button" class="h-12 px-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-sm flex items-center gap-2 hover:bg-amber-100">
+              <i data-lucide="bot" class="w-5 h-5 text-amber-700"></i>
+              <span>Ask SmritiAI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="theme-card rounded-2xl p-5">
+            <p class="text-xs font-bold theme-text-muted uppercase" data-i18n="kpi_ai_level">AI Adaptive Level</p>
+            <p class="text-3xl font-extrabold mt-1" id="kpi-level">3 <span class="text-sm font-semibold theme-text-muted">/ 10</span></p>
+            <p class="text-xs text-emerald-700 font-semibold mt-1" id="kpi-session-len">5 min target session</p>
+          </div>
+          <div class="theme-card rounded-2xl p-5">
+            <p class="text-xs font-bold theme-text-muted uppercase" data-i18n="kpi_accuracy">Avg Accuracy</p>
+            <p class="text-3xl font-extrabold mt-1" id="kpi-accuracy">88%</p>
+            <p class="text-xs theme-text-muted mt-1" id="kpi-games-count">5 sessions logged</p>
+          </div>
+          <div class="theme-card rounded-2xl p-5">
+            <p class="text-xs font-bold theme-text-muted uppercase" data-i18n="kpi_next_pill">Next Pill</p>
+            <p class="text-xl font-extrabold mt-1 truncate" id="kpi-next-pill">Donepezil 5mg</p>
+            <p class="text-xs text-amber-700 font-semibold mt-1" id="kpi-next-pill-time">08:00 AM</p>
+          </div>
+          <div class="theme-card rounded-2xl p-5">
+            <p class="text-xs font-bold theme-text-muted uppercase" data-i18n="kpi_safe_zone">Safety Status</p>
+            <p class="text-xl font-extrabold mt-1 text-emerald-700" id="kpi-safety">Inside Safe Zone</p>
+            <p class="text-xs theme-text-muted mt-1" id="kpi-dist-home">42m from Home</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Shortcuts & Recent Activities -->
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="theme-card rounded-3xl p-6 space-y-4">
+            <h3 class="text-lg font-extrabold" data-i18n="quick_actions">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <button data-jump="meds" type="button" class="p-4 rounded-2xl theme-soft text-left hover:opacity-90">
+                <i data-lucide="pill" class="w-6 h-6 mb-2 text-amber-700"></i>
+                <p class="font-bold text-sm" data-i18n="nav_meds">Pills &amp; Alarms</p>
+              </button>
+              <button data-jump="location" type="button" class="p-4 rounded-2xl theme-soft text-left hover:opacity-90">
+                <i data-lucide="navigation" class="w-6 h-6 mb-2 text-emerald-700"></i>
+                <p class="font-bold text-sm" data-i18n="guide_home_btn">Guide Me Home</p>
+              </button>
+              <button data-jump="doctors" type="button" class="p-4 rounded-2xl theme-soft text-left hover:opacity-90">
+                <i data-lucide="stethoscope" class="w-6 h-6 mb-2 text-sky-700"></i>
+                <p class="font-bold text-sm" data-i18n="nav_doctors">Consult Doctor</p>
+              </button>
+              <button data-jump="profile" type="button" class="p-4 rounded-2xl theme-soft text-left hover:opacity-90">
+                <i data-lucide="clipboard-list" class="w-6 h-6 mb-2 text-purple-700"></i>
+                <p class="font-bold text-sm" data-i18n="nav_profile">Patient Details</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 theme-card rounded-3xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-extrabold" data-i18n="activity_tracker">Recent Activity Tracker</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full theme-soft" id="activity-total-badge">5 Activities</span>
+            </div>
+            <div id="home-activity-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 4 ADAPTIVE AI COGNITIVE GAMES -->
+      <div id="tab-games" class="tab-panel hidden space-y-6">
+        <div class="theme-card rounded-3xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold" data-i18n="games_title">4 Adaptive AI Cognitive Games</h2>
+            <p class="text-sm theme-text-muted" id="ai-engine-banner">Adaptive AI Engine adjusts difficulty &amp; session duration from your reaction time, accuracy, and memory span.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="px-4 py-2 rounded-2xl theme-soft text-sm font-bold">
+              Level: <span id="games-ai-level" class="text-lg font-extrabold">3</span>
+            </div>
+            <div class="px-4 py-2 rounded-2xl theme-soft text-sm font-bold">
+              Session: <span id="games-session-len">5 min</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Selector Cards -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-game="memory" type="button" class="game-select-card theme-card rounded-3xl p-5 text-left hover:shadow-md transition border-2">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+              <i data-lucide="grid-2x2" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold uppercase text-emerald-700">1. Memory</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Smriti Match</h3>
+            <p class="text-xs theme-text-muted mt-1">Match culturally familiar pairs to strengthen working memory span.</p>
+          </button>
+
+          <button data-game="attention" type="button" class="game-select-card theme-card rounded-3xl p-5 text-left hover:shadow-md transition border-2">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3">
+              <i data-lucide="zap" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold uppercase text-amber-700">2. Attention</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Focus Pulse</h3>
+            <p class="text-xs theme-text-muted mt-1">Tap the target icon quickly while ignoring distractors (ms reaction).</p>
+          </button>
+
+          <button data-game="language" type="button" class="game-select-card theme-card rounded-3xl p-5 text-left hover:shadow-md transition border-2">
+            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center mb-3">
+              <i data-lucide="message-square-quote" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold uppercase text-sky-700">3. Language</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Word Bridge</h3>
+            <p class="text-xs theme-text-muted mt-1">Identify words by voice or tap in your chosen regional language.</p>
+          </button>
+
+          <button data-game="visuospatial" type="button" class="game-select-card theme-card rounded-3xl p-5 text-left hover:shadow-md transition border-2">
+            <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mb-3">
+              <i data-lucide="route" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold uppercase text-purple-700">4. Visuospatial</span>
+            <h3 class="text-lg font-extrabold mt-0.5">Pathfinder Grid</h3>
+            <p class="text-xs theme-text-muted mt-1">Memorize and trace the glowing route home on the spatial grid.</p>
+          </button>
+        </div>
+
+        <!-- Active Game Arena -->
+        <div id="game-arena" class="theme-card rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b theme-border mb-6">
+            <div>
+              <h3 id="arena-title" class="text-xl font-extrabold">Smriti Match (Memory)</h3>
+              <p id="arena-instruction" class="text-sm theme-text-muted">Tap two matching cards. Adaptive AI scales card count.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="arena-live-stat" class="px-3 py-1.5 rounded-xl theme-soft text-sm font-bold">Ready</span>
+              <button id="arena-speak-btn" type="button" class="h-10 px-3.5 rounded-xl border theme-border bg-white text-sm font-bold flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> Speak
+              </button>
+              <button id="arena-start-btn" type="button" class="h-10 px-5 rounded-xl theme-primary-btn text-sm font-bold">Start / Restart</button>
+            </div>
+          </div>
+          <div id="arena-board" class="min-h-[300px] flex flex-col items-center justify-center"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: PILLS & ALARMS -->
+      <div id="tab-meds" class="tab-panel hidden space-y-6">
+        <div class="grid lg:grid-cols-3 gap-6">
+          <div class="theme-card rounded-3xl p-6 space-y-4">
+            <h2 class="text-xl font-extrabold" data-i18n="add_pill_title">Add Pill Reminder &amp; Alarm</h2>
+            <form id="med-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Medicine / Pill Name</label>
+                <input id="med-name" type="text" required placeholder="e.g., Donepezil 5mg" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white text-slate-900" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Time</label>
+                  <input id="med-time" type="time" required value="09:00" class="w-full h-11 px-3 rounded-xl border theme-border bg-white text-slate-900" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Dosage</label>
+                  <input id="med-dose" type="text" required placeholder="1 Tablet" class="w-full h-11 px-3 rounded-xl border theme-border bg-white text-slate-900" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Instruction</label>
+                <input id="med-note" type="text" placeholder="After breakfast with warm water" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white text-slate-900" />
+              </div>
+              <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-sm">Save Pill Schedule</button>
+            </form>
+            <div class="pt-3 border-t theme-border">
+              <button id="test-alarm-btn" type="button" class="w-full h-11 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 font-bold text-sm flex items-center justify-center gap-2 hover:bg-amber-200">
+                <i data-lucide="bell-ring" class="w-4 h-4"></i> Test Pill Alarm &amp; Voice Now
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 theme-card rounded-3xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xl font-extrabold" data-i18n="pill_schedule_title">Today's Pill &amp; Consultation Alarms</h2>
+              <span id="live-clock-badge" class="px-3 py-1 rounded-full theme-soft text-xs font-extrabold"></span>
+            </div>
+            <div id="med-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: LOCATION & ROUTE HOME -->
+      <div id="tab-location" class="tab-panel hidden space-y-6">
+        <div class="theme-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold" data-i18n="location_title">Live Location, Safe Zone &amp; Route Home</h2>
+              <p class="text-sm theme-text-muted">Helps caregivers locate the patient immediately and guides patients back home if they forget the route.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="use-gps-btn" type="button" class="h-10 px-4 rounded-xl theme-primary-btn text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="locate-fixed" class="w-4 h-4"></i> Use My Live GPS
+              </button>
+              <button id="sim-wander-btn" type="button" class="h-10 px-4 rounded-xl bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">
+                Simulate Outside Safe Zone
+              </button>
+              <button id="guide-home-voice-btn" type="button" class="h-10 px-4 rounded-xl theme-soft border theme-border text-xs font-bold flex items-center gap-1.5">
+                <i data-lucide="volume-2" class="w-4 h-4"></i> Voice Route Home
+              </button>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2">
+              <div id="patient-map" style="height: 360px; width: 100%;" class="border theme-border"></div>
+            </div>
+            <div class="space-y-4">
+              <div id="geofence-status-card" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <p class="text-xs font-bold uppercase text-emerald-700">Safe Zone Status</p>
+                <p id="geofence-status-text" class="text-lg font-extrabold text-emerald-900 mt-1">Inside Safe Zone (500m)</p>
+                <p id="geofence-coords" class="text-xs text-emerald-800 mt-1">Lat: 13.4074, Lng: 77.6965</p>
+              </div>
+              <div class="p-4 rounded-2xl theme-soft space-y-2">
+                <p class="text-xs font-bold uppercase theme-text-muted">Turn-by-Turn Route Back Home</p>
+                <p id="route-distance-text" class="text-base font-extrabold">Distance to Home: 42 meters</p>
+                <ol id="route-steps-list" class="text-sm space-y-1.5 list-decimal list-inside theme-text-muted"></ol>
+              </div>
+              <button id="return-home-sim-btn" type="button" class="w-full h-11 rounded-xl border theme-border bg-white font-bold text-sm hover:bg-slate-50">
+                Reset Patient to Home Safe Zone
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DOCTOR CONSULTATION PAGE -->
+      <div id="tab-doctors" class="tab-panel hidden space-y-6">
+        <div class="theme-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold" data-i18n="doctors_title">Doctor Consultation &amp; Specialists</h2>
+            <p class="text-sm theme-text-muted">Find neurologists, geriatric psychiatrists, and cognitive therapists. Book consultations with automatic reminders.</p>
+          </div>
+          <select id="doc-spec-filter" class="h-11 px-4 rounded-xl border theme-border bg-white text-sm font-bold">
+            <option value="All">All Specializations</option>
+            <option value="Neurologist">Neurologist</option>
+            <option value="Geriatric Psychiatrist">Geriatric Psychiatrist</option>
+            <option value="Cognitive Therapist">Cognitive Therapist</option>
+            <option value="General Physician">General Physician</option>
+          </select>
+        </div>
+
+        <div id="doctors-grid" class="grid md:grid-cols-2 gap-5"></div>
+
+        <div class="theme-card rounded-3xl p-6">
+          <h3 class="text-lg font-extrabold mb-3">Upcoming Doctor Consultation Reminders</h3>
+          <div id="appointments-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: CAREGIVER DASHBOARD & ALERTS -->
+      <div id="tab-caregiver" class="tab-panel hidden space-y-6">
+        <div class="theme-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold" data-i18n="caregiver_title">Caregiver Analytics &amp; Baseline Alerts</h2>
+            <p class="text-sm theme-text-muted">Tracks reaction time, accuracy, and memory span trends. Triggers alerts when scores drop below baseline.</p>
+          </div>
+          <button id="sim-drop-btn" type="button" class="h-11 px-4 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold hover:bg-amber-200">
+            Simulate Cognitive Baseline Drop Alert
+          </button>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="theme-card rounded-3xl p-6">
+            <h3 class="text-base font-extrabold mb-3">Accuracy (%) &amp; Memory Span Trend</h3>
+            <div class="relative h-72">
+              <canvas id="chart-accuracy"></canvas>
+            </div>
+          </div>
+          <div class="theme-card rounded-3xl p-6">
+            <h3 class="text-base font-extrabold mb-3">Reaction Time (ms) Trend</h3>
+            <div class="relative h-72">
+              <canvas id="chart-reaction"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="theme-card rounded-3xl p-6">
+          <h3 class="text-lg font-extrabold mb-3">Caregiver Security &amp; Baseline Alerts</h3>
+          <div id="caregiver-alerts-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: PATIENT DETAILS INTAKE -->
+      <div id="tab-profile" class="tab-panel hidden">
+        <div class="max-w-3xl mx-auto theme-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold" data-i18n="profile_title">Patient Details &amp; Daily Routine</h2>
+            <p class="text-sm theme-text-muted">Details entered here personalize your voice greetings, emergency contacts, and daily care reminders.</p>
+          </div>
+          <form id="patient-profile-form" class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Patient Full Name</label>
+              <input id="prof-name" type="text" required class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Age</label>
+              <input id="prof-age" type="number" min="40" max="110" required class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Blood Group</label>
+              <input id="prof-blood" type="text" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Emergency Contact Phone</label>
+              <input id="prof-phone" type="text" required class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Home Address (Safe Zone Anchor)</label>
+              <input id="prof-address" type="text" required class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Allergies / Medical Conditions</label>
+              <input id="prof-allergies" type="text" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Daily Routine &amp; Care Reminders</label>
+              <textarea id="prof-routine" rows="3" class="w-full p-3.5 rounded-xl border theme-border bg-white"></textarea>
+            </div>
+            <div class="sm:col-span-2 flex items-center justify-between pt-2">
+              <span class="text-xs theme-text-muted" id="profile-saved-hint">Encrypted locally with AES-GCM</span>
+              <button type="submit" class="h-12 px-6 rounded-xl theme-primary-btn font-bold text-sm">Save Patient Details</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 8: APP CREATOR SQL & OFFLINE SYNC CONSOLE -->
+      <div id="tab-admin" class="tab-panel hidden space-y-6">
+        <div class="theme-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold" data-i18n="admin_title">App Creator SQL Audit &amp; Encrypted Sync</h2>
+            <p class="text-sm theme-text-muted">Inspect who has logged in, review encrypted offline sync queue, and export SQL / JSON records.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="sync-now-btn" type="button" class="h-10 px-4 rounded-xl theme-primary-btn text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync Encrypted Queue (<span id="sync-queue-count">0</span>)
+            </button>
+            <button id="export-sql-btn" type="button" class="h-10 px-4 rounded-xl border theme-border bg-white text-xs font-bold">
+              Download SQL Dump (.sql)
+            </button>
+          </div>
+        </div>
+
+        <div class="theme-card rounded-3xl p-6">
+          <h3 class="text-lg font-extrabold mb-3">Login Audit Log (Who Has Logged In)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr class="border-b theme-border theme-text-muted text-xs uppercase">
+                  <th class="py-2.5 pr-4">User</th>
+                  <th class="py-2.5 pr-4">Email</th>
+                  <th class="py-2.5 pr-4">Role</th>
+                  <th class="py-2.5 pr-4">Timestamp</th>
+                  <th class="py-2.5">Status</th>
+                </tr>
+              </thead>
+              <tbody id="login-audit-tbody" class="divide-y theme-border"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="theme-card rounded-3xl p-6">
+          <h3 class="text-lg font-extrabold mb-2">Encrypted Local Storage Preview (AES-GCM Ciphertext)</h3>
+          <pre id="encrypted-preview" class="p-4 rounded-2xl bg-slate-900 text-emerald-300 text-xs overflow-x-auto max-h-48"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating AI Care Assistant Button -->
+  <button id="ai-fab-btn" type="button" class="hidden fixed bottom-5 right-5 z-40 h-14 px-5 rounded-full theme-primary-btn shadow-xl flex items-center gap-2.5 font-extrabold text-sm hover:scale-105 transition">
+    <i data-lucide="bot" class="w-6 h-6"></i>
+    <span>SmritiAI Assistant</span>
+  </button>
+
+  <!-- AI Care Assistant Modal -->
+  <div id="ai-assistant-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="theme-card rounded-t-3xl sm:rounded-3xl max-w-xl w-full h-[85vh] sm:h-[620px] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="p-4 sm:p-5 border-b theme-border flex items-center justify-between theme-soft">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl theme-primary-btn flex items-center justify-center shadow-sm">
+            <i data-lucide="bot" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold">SmritiAI Care Assistant</h3>
+            <p class="text-xs theme-text-muted">Personal Memory, Pill, Route &amp; Care Guide</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ai-autospeak-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white border theme-border text-xs font-bold" title="Toggle Auto-Speak">🔊 Auto-Speak: ON</button>
+          <button id="close-ai-modal" type="button" class="w-9 h-9 rounded-full bg-white border theme-border font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Quick Prompt Chips -->
+      <div class="px-4 py-2.5 border-b theme-border flex items-center gap-2 overflow-x-auto bg-white">
+        <button type="button" data-ai-prompt="What should I do next?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">✨ What should I do next?</button>
+        <button type="button" data-ai-prompt="Did I take my medicines?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">💊 My Medicines</button>
+        <button type="button" data-ai-prompt="Where am I? Guide me home" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">📍 Guide Me Home</button>
+        <button type="button" data-ai-prompt="How is my memory score?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🧠 Memory Score</button>
+        <button type="button" data-ai-prompt="I feel confused, help me calm down" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🌿 Calm &amp; Orientation</button>
+      </div>
+
+      <!-- Chat Thread -->
+      <div id="ai-chat-messages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/70"></div>
+
+      <!-- Input Bar -->
+      <form id="ai-chat-form" class="p-3 sm:p-4 border-t theme-border bg-white flex items-center gap-2">
+        <button id="ai-mic-btn" type="button" class="h-12 w-12 rounded-2xl theme-soft border theme-border flex items-center justify-center shrink-0 hover:opacity-80" title="Speak Question">
+          <i data-lucide="mic" class="w-5 h-5"></i>
+        </button>
+        <input id="ai-chat-input" type="text" placeholder="Ask about pills, route home, games, or today's plan..." class="flex-1 h-12 px-4 rounded-2xl border theme-border bg-white text-sm focus:outline-none" />
+        <button type="submit" class="h-12 px-5 rounded-2xl theme-primary-btn font-bold text-sm shrink-0">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-card rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold" id="book-doc-name">Book Consultation</h3>
+        <button id="close-booking-modal" type="button" class="w-8 h-8 rounded-full theme-soft font-bold">✕</button>
+      </div>
+      <p id="book-doc-spec" class="text-sm theme-text-muted"></p>
+      <form id="booking-form" class="space-y-3">
+        <input type="hidden" id="book-doc-id" />
+        <div>
+          <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Date</label>
+          <input id="book-date" type="date" required class="w-full h-11 px-3 rounded-xl border theme-border bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Time</label>
+          <input id="book-time" type="time" required value="10:30" class="w-full h-11 px-3 rounded-xl border theme-border bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Reason / Symptoms</label>
+          <input id="book-reason" type="text" required placeholder="Routine memory check &amp; prescription review" class="w-full h-11 px-3 rounded-xl border theme-border bg-white" />
+        </div>
+        <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-sm">Confirm &amp; Set Reminder</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // ===================== TRANSLATIONS (EN, KN, HI, TA) =====================
+    const I18N = {
+      en: {
+        locale: 'en-IN',
+        nav_home: 'Home', nav_games: '4 AI Games', nav_meds: 'Pills & Alarms',
+        nav_location: 'Location & Route', nav_doctors: 'Consult Doctor',
+        nav_caregiver: 'Caregiver & Alerts', nav_profile: 'Patient Details', nav_admin: 'SQL & Sync',
+        auth_badge: 'Offline-First & AES-Encrypted',
+        auth_hero_title: 'Gentle, Intelligent Daily Care for Memory & Safety',
+        auth_hero_desc: 'Adaptive AI brain games, regional voice guidance, pill alarms, live safe-zone route tracking, and doctor consultations in one calm interface.',
+        auth_feat_1: '4 Adaptive Cognitive Games (Memory, Attention, Language, Visuospatial)',
+        auth_feat_2: 'GPS Safe-Zone & Voice Route Back Home',
+        auth_feat_3: 'Smart Pill Alarms, Doctor Directory & Caregiver Alerts',
+        quick_demo_label: '1-Click Demo Login:',
+        login_btn: 'Login', signup_btn: 'Sign Up', login_submit: 'Sign In Securely', signup_submit: 'Create Account',
+        email_label: 'Email Address', password_label: 'Password', full_name_label: 'Full Name', role_label: 'Role',
+        read_aloud: 'Read Aloud', start_training: 'Start Brain Games',
+        kpi_ai_level: 'AI Adaptive Level', kpi_accuracy: 'Avg Accuracy', kpi_next_pill: 'Next Pill', kpi_safe_zone: 'Safety Status',
+        quick_actions: 'Quick Actions', guide_home_btn: 'Guide Me Home', activity_tracker: 'Recent Activity Tracker',
+        games_title: '4 Adaptive AI Cognitive Games', add_pill_title: 'Add Pill Reminder & Alarm',
+        pill_schedule_title: "Today's Pill & Consultation Alarms",
+        location_title: 'Live Location, Safe Zone & Route Home',
+        doctors_title: 'Doctor Consultation & Specialists',
+        caregiver_title: 'Caregiver Analytics & Baseline Alerts',
+        profile_title: 'Patient Details & Daily Routine',
+        admin_title: 'App Creator SQL Audit & Encrypted Sync',
+        login_success: 'Login Successful! Welcome back,',
+        greeting_prefix: 'Namaste'
+      },
+      kn: {
+        locale: 'kn-IN',
+        nav_home: 'ಮುಖಪುಟ', nav_games: '4 AI ಆಟಗಳು', nav_meds: 'ಮಾತ್ರೆ ಮತ್ತು ಅಲಾರಾಂ',
+        nav_location: 'ಸ್ಥಳ ಮತ್ತು ದಾರಿ', nav_doctors: 'ವೈದ್ಯರ ಸಲಹೆ',
+        nav_caregiver: 'ಆರೈಕೆದಾರರು', nav_profile: 'ರೋಗಿಯ ವಿವರಗಳು', nav_admin: 'SQL ಮತ್ತು ಸಿಂಕ್',
+        auth_badge: 'ಆಫ್‌ಲೈನ್ ಮತ್ತು AES-ಎನ್‌ಕ್ರಿಪ್ಟ್',
+        auth_hero_title: 'ಸ್ಮರಣಶಕ್ತಿ ಮತ್ತು ಸುರಕ್ಷತೆಗಾಗಿ ಬುದ್ಧಿವಂತ ದೈನಂದಿನ ಆರೈಕೆ',
+        auth_hero_desc: 'AI ಮೆದುಳಿನ ಆಟಗಳು, ಕನ್ನಡ ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ, ಮಾತ್ರೆ ಅಲಾರಾಂ, ಮನೆಯ ದಾರಿ ನಕ್ಷೆ ಮತ್ತು ವೈದ್ಯರ ಭೇಟಿ ಒಂದೇ ಕಡೆ.',
+        auth_feat_1: '4 AI ಆಟಗಳು (ಸ್ಮರಣೆ, ಗಮನ, ಭಾಷೆ, ದಿಕ್ಕು-ದೃಶ್ಯ)',
+        auth_feat_2: 'GPS ಸುರಕ್ಷಿತ ವಲಯ ಮತ್ತು ಮನೆಗೆ ದಾರಿ',
+        auth_feat_3: 'ಮಾತ್ರೆ ಅಲಾರಾಂ, ವೈದ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
+        quick_demo_label: '1-ಕ್ಲಿಕ್ ಡೆಮೊ ಲಾಗಿನ್:',
+        login_btn: 'ಲಾಗಿನ್', signup_btn: 'ನೋಂದಣಿ', login_submit: 'ಸುರಕ್ಷಿತವಾಗಿ ಲಾಗಿನ್ ಆಗಿ', signup_submit: 'ಖಾತೆ ರಚಿಸಿ',
+        email_label: 'ಇಮೇಲ್ ವಿಳಾಸ', password_label: 'ಪಾಸ್‌ವರ್ಡ್', full_name_label: 'ಪೂರ್ಣ ಹೆಸರು', role_label: 'ಪಾತ್ರ',
+        read_aloud: 'ಗಟ್ಟಿಯಾಗಿ ಓದಿ', start_training: 'ಆಟ ಪ್ರಾರಂಭಿಸಿ',
+        kpi_ai_level: 'AI ಮಟ್ಟ', kpi_accuracy: 'ನಿಖರತೆ', kpi_next_pill: 'ಮುಂದಿನ ಮಾತ್ರೆ', kpi_safe_zone: 'ಸುರಕ್ಷತೆ',
+        quick_actions: 'ತ್ವರಿತ ಕ್ರಿಯೆಗಳು', guide_home_btn: 'ಮನೆಗೆ ದಾರಿ ತೋರಿಸಿ', activity_tracker: 'ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು',
+        games_title: '4 ಅಡಾಪ್ಟಿವ್ AI ಮೆದುಳಿನ ಆಟಗಳು', add_pill_title: 'ಮಾತ್ರೆ ಅಲಾರಾಂ ಸೇರಿಸಿ',
+        pill_schedule_title: 'ಇಂದಿನ ಮಾತ್ರೆ ಮತ್ತು ವೈದ್ಯರ ಅಲಾರಾಂಗಳು',
+        location_title: 'ಲೈವ್ ಸ್ಥಳ, ಸುರಕ್ಷಿತ ವಲಯ ಮತ್ತು ಮನೆಯ ದಾರಿ',
+        doctors_title: 'ವೈದ್ಯರ ಸಮಾಲೋಚನೆ ಮತ್ತು ತಜ್ಞರು',
+        caregiver_title: 'ಆರೈಕೆದಾರರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
+        profile_title: 'ರೋಗಿಯ ವಿವರಗಳು ಮತ್ತು ದಿನಚರಿ',
+        admin_title: 'ಆ್ಯಪ್ ಕ್ರಿಯೇಟರ್ SQL ಲಾಗ್ ಮತ್ತು ಸಿಂಕ್',
+        login_success: 'ಲಾಗಿನ್ ಯಶಸ್ವಿಯಾಗಿದೆ! ಸ್ವಾಗತ,',
+        greeting_prefix: 'ನಮಸ್ಕಾರ'
+      },
+      hi: {
+        locale: 'hi-IN',
+        nav_home: 'होम', nav_games: '4 AI खेल', nav_meds: 'दवा और अलार्म',
+        nav_location: 'लोकेशन और रास्ता', nav_doctors: 'डॉक्टर सलाह',
+        nav_caregiver: 'केयरगिवर अलर्ट', nav_profile: 'रोगी विवरण', nav_admin: 'SQL और सिंक',
+        auth_badge: 'ऑफलाइन और AES-एन्क्रिप्टेड',
+        auth_hero_title: 'याददाश्त और सुरक्षा के लिए स्मार्ट दैनिक देखभाल',
+        auth_hero_desc: 'AI दिमागी खेल, हिंदी आवाज मार्गदर्शन, दवा अलार्म, घर का रास्ता और डॉक्टर परामर्श एक ही ऐप में।',
+        auth_feat_1: '4 अनुकूली AI खेल (स्मृति, ध्यान, भाषा, स्थानिक)',
+        auth_feat_2: 'GPS सुरक्षित क्षेत्र और घर लौटने का रास्ता',
+        auth_feat_3: 'दवा अलार्म, डॉक्टर सूची और केयरगिवर अलर्ट',
+        quick_demo_label: '1-क्लिक डेमो लॉगिन:',
+        login_btn: 'लॉगिन', signup_btn: 'साइन अप', login_submit: 'सुरक्षित लॉगिन करें', signup_submit: 'खाता बनाएं',
+        email_label: 'ईमेल पता', password_label: 'पासवर्ड', full_name_label: 'पूरा नाम', role_label: 'भूमिका',
+        read_aloud: 'पढ़कर सुनाएं', start_training: 'खेल शुरू करें',
+        kpi_ai_level: 'AI स्तर', kpi_accuracy: 'औसत सटीकता', kpi_next_pill: 'अगली दवा', kpi_safe_zone: 'सुरक्षा स्थिति',
+        quick_actions: 'त्वरित कार्य', guide_home_btn: 'घर का रास्ता दिखाएं', activity_tracker: 'हाल की गतिविधियां',
+        games_title: '4 अनुकूली AI दिमागी खेल', add_pill_title: 'दवा अलार्म जोड़ें',
+        pill_schedule_title: 'आज के दवा और डॉक्टर अलार्म',
+        location_title: 'लाइव लोकेशन, सेफ ज़ोन और घर का रास्ता',
+        doctors_title: 'डॉक्टर परामर्श और विशेषज्ञ',
+        caregiver_title: 'केयरगिवर डैशबोर्ड और अलर्ट',
+        profile_title: 'रोगी विवरण और दिनचर्या',
+        admin_title: 'ऐप क्रिएटर SQL लॉग और सिंक',
+        login_success: 'लॉगिन सफल! स्वागत है,',
+        greeting_prefix: 'नमस्ते'
+      },
+      ta: {
+        locale: 'ta-IN',
+        nav_home: 'முகப்பு', nav_games: '4 AI விளையாட்டு', nav_meds: 'மாத்திரை அலாரம்',
+        nav_location: 'இடம் & வழி', nav_doctors: 'மருத்துவர்',
+        nav_caregiver: 'பராமரிப்பாளர்', nav_profile: 'நோயாளி விவரம்', nav_admin: 'SQL & ஒத்திசைவு',
+        auth_badge: 'ஆஃப்லைன் & AES-பாதுகாப்பு',
+        auth_hero_title: 'நினைவாற்றல் மற்றும் பாதுகாப்பிற்கான தினசரி துணை',
+        auth_hero_desc: 'AI மூளை விளையாட்டுகள், தமிழ் குரல் உதவி, மாத்திரை அலாரம், வீடு திரும்பும் வழி மற்றும் மருத்துவர் ஆலோசனை.',
+        auth_feat_1: '4 AI விளையாட்டுகள் (நினைவு, கவனம், மொழி, இடம்)',
+        auth_feat_2: 'GPS பாதுகாப்பு வளையம் & வீட்டு வழி',
+        auth_feat_3: 'மாத்திரை அலாரம், மருத்துவர் பட்டியல் & எச்சரிக்கை',
+        quick_demo_label: '1-கிளிக் டெமோ உள்நுழைவு:',
+        login_btn: 'உள்நுழை', signup_btn: 'பதிவு செய்', login_submit: 'பாதுகாப்பாக உள்நுழைக', signup_submit: 'கணக்கு உருவாக்கு',
+        email_label: 'மின்னஞ்சல்', password_label: 'கடவுச்சொல்', full_name_label: 'முழு பெயர்', role_label: 'பங்கு',
+        read_aloud: 'உரக்கப் படி', start_training: 'விளையாட்டைத் தொடங்கு',
+        kpi_ai_level: 'AI நிலை', kpi_accuracy: 'சராசரி துல்லியம்', kpi_next_pill: 'அடுத்த மாத்திரை', kpi_safe_zone: 'பாதுகாப்பு',
+        quick_actions: 'விரைவு செயல்கள்', guide_home_btn: 'வீட்டிற்கு வழி காட்டு', activity_tracker: 'சமீபத்திய செயல்பாடுகள்',
+        games_title: '4 AI அறிவாற்றல் விளையாட்டுகள்', add_pill_title: 'மாத்திரை அலாரம் சேர்',
+        pill_schedule_title: 'இன்றைய மாத்திரை & மருத்துவர் அலாரங்கள்',
+        location_title: 'நேரடி இடம், பாதுகாப்பு வளையம் & வீட்டு வழி',
+        doctors_title: 'மருத்துவர் ஆலோசனை & நிபுணர்கள்',
+        caregiver_title: 'பராமரிப்பாளர் டாஷ்போர்டு & எச்சரிக்கைகள்',
+        profile_title: 'நோயாளி விவரங்கள் & தினசரி வழக்கம்',
+        admin_title: 'SQL தணிக்கை & மறைகுறியாக்க ஒத்திசைவு',
+        login_success: 'உள்நுழைவு வெற்றி! நல்வரவு,',
+        greeting_prefix: 'வணக்கம்'
+      }
+    };
+
+    // ===================== STATE & SEED DATA =====================
+    const STORAGE_KEY = 'smriticare_encrypted_v1';
+    const DEFAULT_STATE = {
+      lang: 'en',
+      theme: 'sage',
+      online: true,
+      currentUser: null,
+      aiLevel: 3,
+      sessionMinutes: 5,
+      users: [
+        { id: 1, name: 'Raghavendra Rao', email: 'patient@smriticare.in', password: 'care123', role: 'Patient' },
+        { id: 2, name: 'Ananya Rao', email: 'caregiver@smriticare.in', password: 'care123', role: 'Caregiver' },
+        { id: 3, name: 'App Creator (Admin)', email: 'creator@smriticare.in', password: 'admin123', role: 'App Creator' }
+      ],
+      loginLogs: [
+        { name: 'Raghavendra Rao', email: 'patient@smriticare.in', role: 'Patient', timestamp: '2026-12-14 08:15:10', status: 'SUCCESS' },
+        { name: 'Ananya Rao', email: 'caregiver@smriticare.in', role: 'Caregiver', timestamp: '2026-12-14 09:02:44', status: 'SUCCESS' }
+      ],
+      patientProfile: {
+        name: 'Raghavendra Rao',
+        age: 72,
+        bloodGroup: 'O+',
+        phone: '+91 98450 11223',
+        address: '14, Temple Road, Muddenahalli, Chickballapur 562101',
+        allergies: 'Penicillin (Mild)',
+        routine: '06:30 Morning Walk, 08:00 Breakfast & Donepezil, 13:30 Lunch, 17:00 Cognitive Games, 21:00 Sleep'
+      },
+      medications: [
+        { id: 1, name: 'Donepezil 5mg', time: '08:00', dose: '1 Tablet', note: 'After breakfast with water', taken: true },
+        { id: 2, name: 'Memantine 10mg', time: '14:00', dose: '1 Tablet', note: 'After lunch', taken: false },
+        { id: 3, name: 'Vitamin B12 + Omega-3', time: '20:30', dose: '1 Capsule', note: 'After dinner', taken: false }
+      ],
+      doctors: [
+        { id: 1, name: 'Dr. Kavitha Deshmukh', spec: 'Neurologist', hospital: 'NIMHANS Memory Clinic, Bengaluru', langs: 'English, Kannada, Hindi', avail: 'Mon–Fri • 10:00 AM – 4:00 PM', fee: '₹700 (Video / Clinic)' },
+        { id: 2, name: 'Dr. Suresh Kulkarni', spec: 'Geriatric Psychiatrist', hospital: 'Chickballapur District Care Center', langs: 'Kannada, English, Telugu', avail: 'Tue, Thu, Sat • 11:00 AM – 3:00 PM', fee: '₹500 (Teleconsult)' },
+        { id: 3, name: 'Dr. Meenakshi Iyer', spec: 'Cognitive Therapist', hospital: 'Arogya Neuro Rehab, Muddenahalli', langs: 'English, Tamil, Kannada', avail: 'Daily • 9:30 AM – 5:00 PM', fee: '₹450 (Home / Video)' },
+        { id: 4, name: 'Dr. Rajeshwar Hegde', spec: 'General Physician', hospital: 'VIAT Health Wing, Muddenahalli', langs: 'Kannada, Hindi, English', avail: 'Mon–Sat • 8:30 AM – 1:30 PM', fee: '₹300 (Clinic)' }
+      ],
+      appointments: [
+        { id: 101, doctorName: 'Dr. Kavitha Deshmukh', spec: 'Neurologist', date: '2026-12-18', time: '11:00', reason: 'Quarterly cognitive baseline review' }
+      ],
+      gameSessions: [
+        { id: 1, game: 'Memory', title: 'Smriti Match', score: 85, accuracy: 85, reactionMs: 1450, memorySpan: 4, level: 2, timestamp: 'Dec 10, 10:15' },
+        { id: 2, game: 'Attention', title: 'Focus Pulse', score: 88, accuracy: 88, reactionMs: 1320, memorySpan: 4, level: 2, timestamp: 'Dec 11, 17:05' },
+        { id: 3, game: 'Language', title: 'Word Bridge', score: 90, accuracy: 90, reactionMs: 1210, memorySpan: 5, level: 3, timestamp: 'Dec 12, 16:40' },
+        { id: 4, game: 'Visuospatial', title: 'Pathfinder Grid', score: 86, accuracy: 86, reactionMs: 1380, memorySpan: 5, level: 3, timestamp: 'Dec 13, 17:10' },
+        { id: 5, game: 'Memory', title: 'Smriti Match', score: 92, accuracy: 92, reactionMs: 1150, memorySpan: 6, level: 3, timestamp: 'Dec 14, 10:30' }
+      ],
+      caregiverAlerts: [
+        { id: 1, severity: 'info', title: 'Baseline Established', detail: 'Personal cognitive baseline set: 88% accuracy, 1302 ms avg reaction, span 5.', time: 'Dec 14, 10:35' }
+      ],
+      location: {
+        homeLat: 13.4070,
+        homeLng: 77.6962,
+        curLat: 13.4073,
+        curLng: 77.6965,
+        safeRadiusM: 500
+      },
+      syncQueue: []
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let activeTab = 'home';
+    let activeGame = 'memory';
+    let mapInstance = null;
+    let mapMarkers = {};
+    let chartAccuracy = null;
+    let chartReaction = null;
+    let lastCipherPreview = '';
+    let activeAlarmMedId = null;
+    let triggeredMinuteKey = '';
+
+    // ===================== WEB CRYPTO AES-GCM ENCRYPTION =====================
+    async function getCryptoKey() {
+      const enc = new TextEncoder();
+      const keyMat = await crypto.subtle.importKey('raw', enc.encode('SmritiCare-VTU-2026-KeyMaterial!'), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: enc.encode('smriticare-salt'), iterations: 10000, hash: 'SHA-256' },
+        keyMat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function saveEncryptedState() {
+      try {
+        const json = JSON.stringify(state);
+        if (window.crypto && crypto.subtle) {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const key = await getCryptoKey();
+          const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(json));
+          const b64 = btoa(String.fromCharCode(...new Uint8Array(ct)));
+          const ivB64 = btoa(String.fromCharCode(...iv));
+          const payload = JSON.stringify({ iv: ivB64, ct: b64 });
+          localStorage.setItem(STORAGE_KEY, payload);
+          lastCipherPreview = payload;
+        } else {
+          localStorage.setItem(STORAGE_KEY, json);
+          lastCipherPreview = json;
+        }
+      } catch (e) {
+        // Fallback if storage blocked
+      }
+      const prevEl = document.getElementById('encrypted-preview');
+      if (prevEl) prevEl.textContent = lastCipherPreview.slice(0, 1200) + (lastCipherPreview.length > 1200 ? '\n... [AES-256-GCM encrypted payload]' : '');
+    }
+
+    async function loadEncryptedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.iv && parsed.ct && window.crypto && crypto.subtle) {
+          const key = await getCryptoKey();
+          const iv = Uint8Array.from(atob(parsed.iv), c => c.charCodeAt(0));
+          const ct = Uint8Array.from(atob(parsed.ct), c => c.charCodeAt(0));
+          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+          const loaded = JSON.parse(new TextDecoder().decode(pt));
+          state = { ...DEFAULT_STATE, ...loaded };
+          lastCipherPreview = raw;
+        } else {
+          state = { ...DEFAULT_STATE, ...parsed };
+        }
+      } catch (e) {
+        // Keep default state on parse/decrypt error
+      }
+    }
+
+    // ===================== UTILITIES (TOAST, SOUND, SPEECH) =====================
+    function showToast(title, msg = '', type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-2xl p-4 shadow-xl ${colors[type] || colors.info} transition transform`;
+      el.innerHTML = `<p class="font-extrabold text-sm">${title}</p>${msg ? `<p class="text-xs opacity-90 mt-0.5">${msg}</p>` : ''}`;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 4200);
+    }
+
+    function playTone(freq = 660, duration = 0.16, type = 'sine') {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Voice Note', 'Text-to-speech is not supported in this browser.', 'warn');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (I18N[state.lang] && I18N[state.lang].locale) || 'en-IN';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }
+
+    function startVoiceCommand() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Voice Microphone', 'Speech-to-Text requires Chrome/Edge/Android WebView. You can tap any button directly.', 'warn');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = (I18N[state.lang] && I18N[state.lang].locale) || 'en-IN';
+      rec.interimResults = false;
+      showToast('Listening...', 'Say: "Games", "Pills", "Location", "Doctors", or "Home"', 'info');
+      rec.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript.toLowerCase();
+        showToast('Heard Voice Command', `"${transcript}"`, 'success');
+        if (transcript.includes('game') || transcript.includes('play') || transcript.includes('ಆಟ') || transcript.includes('खेल')) switchTab('games');
+        else if (transcript.includes('pill') || transcript.includes('med') || transcript.includes('alarm') || transcript.includes('ಮಾತ್ರೆ') || transcript.includes('दवा')) switchTab('meds');
+        else if (transcript.includes('loc') || transcript.includes('map') || transcript.includes('home') && transcript.includes('route') || transcript.includes('ದಾರಿ')) switchTab('location');
+        else if (transcript.includes('doc') || transcript.includes('consult') || transcript.includes('ವೈದ್ಯ')) switchTab('doctors');
+        else if (transcript.includes('home') || transcript.includes('ಮುಖಪುಟ')) switchTab('home');
+      };
+      rec.onerror = () => showToast('Voice Stopped', 'Could not hear clearly. Please try again.', 'warn');
+      rec.start();
+    }
+
+    // ===================== I18N & THEME =====================
+    function applyLanguage() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('lang-select').value = state.lang;
+      renderHome();
+    }
+
+    function applyTheme() {
+      if (state.theme === 'sage') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('theme-select').value = state.theme;
+    }
+
+    function updateNetworkUI() {
+      const badge = document.getElementById('online-badge');
+      const label = document.getElementById('online-label');
+      const btnLabel = document.getElementById('network-btn-label');
+      if (state.online) {
+        badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        label.textContent = 'Online & Encrypted';
+        btnLabel.textContent = 'Test Offline';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        label.textContent = 'Offline Mode (Local AES)';
+        btnLabel.textContent = 'Go Online';
+      }
+      document.getElementById('sync-queue-count').textContent = state.syncQueue.length;
+    }
+
+    // ===================== AUTHENTICATION =====================
+    function handleLoginSuccess(user) {
+      state.currentUser = { name: user.name, email: user.email, role: user.role };
+      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
+      state.loginLogs.unshift({
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        timestamp: nowStr,
+        status: 'SUCCESS'
+      });
+      queueSyncItem('LOGIN_EVENT', { email: user.email, role: user.role, timestamp: nowStr });
+      saveEncryptedState();
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('main-nav').classList.remove('hidden');
+      document.getElementById('user-header-pill').classList.remove('hidden');
+      document.getElementById('user-header-pill').classList.add('flex');
+      document.getElementById('ai-fab-btn').classList.remove('hidden');
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('header-user-role').textContent = user.role;
+
+      const msg = `${I18N[state.lang].login_success} ${user.name} (${user.role})`;
+      document.getElementById('login-success-text').textContent = msg;
+      document.getElementById('login-success-banner').classList.remove('hidden');
+      showToast('Login Successful!', `${user.name} signed in as ${user.role}`, 'success');
+      playTone(880, 0.14);
+      speakText(msg);
+
+      switchTab(user.role === 'App Creator' ? 'admin' : user.role === 'Caregiver' ? 'caregiver' : 'home');
+      renderAll();
+    }
+
+    // ===================== NAVIGATION =====================
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === tabId;
+        btn.className = isCurrent
+          ? 'nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition theme-primary-btn shadow-sm'
+          : 'nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition theme-text-muted hover:bg-slate-100';
+      });
+
+      if (tabId === 'location') setTimeout(initOrRefreshMap, 120);
+      if (tabId === 'caregiver') setTimeout(renderCharts, 80);
+      if (tabId === 'admin') renderAdmin();
+      if (tabId === 'games') startSelectedGame();
+    }
+
+    // ===================== ADAPTIVE AI ENGINE & LOGGING =====================
+    function queueSyncItem(type, data) {
+      state.syncQueue.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        type,
+        encryptedPayload: btoa(unescape(encodeURIComponent(JSON.stringify(data)))).slice(0, 48) + '...',
+        createdAt: new Date().toLocaleTimeString(),
+        synced: state.online
+      });
+      if (state.online) {
+        // Auto-mark synced when online
+        state.syncQueue = state.syncQueue.filter(q => !q.synced);
+      }
+      updateNetworkUI();
+    }
+
+    function recordGamePerformance(gameDomain, title, accuracy, reactionMs, memorySpan) {
+      const entry = {
+        id: Date.now(),
+        game: gameDomain,
+        title,
+        score: Math.round(accuracy),
+        accuracy: Math.round(accuracy),
+        reactionMs: Math.round(reactionMs),
+        memorySpan,
+        level: state.aiLevel,
+        timestamp: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+      state.gameSessions.push(entry);
+
+      // Baseline check against previous sessions
+      const prev = state.gameSessions.slice(0, -1);
+      const baselineAcc = prev.length ? prev.reduce((s, x) => s + x.accuracy, 0) / prev.length : 85;
+
+      // Adaptive AI rule: adjust level & session duration
+      let aiMsg = '';
+      if (accuracy >= 85 && reactionMs < 1800 && state.aiLevel < 10) {
+        state.aiLevel += 1;
+        state.sessionMinutes = state.aiLevel >= 6 ? 8 : 5;
+        aiMsg = `Great ${accuracy}% accuracy! Adaptive AI increased difficulty to Level ${state.aiLevel}.`;
+      } else if (accuracy < 60 && state.aiLevel > 1) {
+        state.aiLevel -= 1;
+        state.sessionMinutes = 3;
+        aiMsg = `Adaptive AI eased difficulty to Level ${state.aiLevel} (3-min gentle session).`;
+      } else {
+        aiMsg = `Steady performance (${accuracy}%). Maintaining Level ${state.aiLevel}.`;
+      }
+
+      if (baselineAcc - accuracy >= 15) {
+        state.caregiverAlerts.unshift({
+          id: Date.now(),
+          severity: 'high',
+          title: `Cognitive Drop Alert (${gameDomain})`,
+          detail: `Score ${accuracy}% is ${Math.round(baselineAcc - accuracy)}% below personal baseline (${Math.round(baselineAcc)}%). Caregiver notified.`,
+          time: entry.timestamp
+        });
+        showToast('Caregiver Alert Triggered', 'Score dropped below personal baseline.', 'warn');
+      }
+
+      queueSyncItem('GAME_SESSION', entry);
+      saveEncryptedState();
+      renderHome();
+      renderCaregiverAlerts();
+      document.getElementById('games-ai-level').textContent = state.aiLevel;
+      document.getElementById('games-session-len').textContent = `${state.sessionMinutes} min`;
+      document.getElementById('ai-engine-banner').textContent = aiMsg;
+      showToast(`${title} Complete!`, aiMsg, 'success');
+      playTone(784, 0.2);
+    }
+
+    // ===================== 4 COGNITIVE GAMES =====================
+    let gameTimer = null;
+
+    function startSelectedGame() {
+      if (gameTimer) { clearInterval(gameTimer); gameTimer = null; }
+      document.querySelectorAll('.game-select-card').forEach(c => {
+        const active = c.getAttribute('data-game') === activeGame;
+        c.style.borderColor = active ? 'var(--primary)' : 'var(--border-col)';
+        c.style.backgroundColor = active ? 'var(--bg-soft)' : 'var(--bg-card)';
+      });
+      if (activeGame === 'memory') initMemoryGame();
+      else if (activeGame === 'attention') initAttentionGame();
+      else if (activeGame === 'language') initLanguageGame();
+      else if (activeGame === 'visuospatial') initVisuospatialGame();
+    }
+
+    // GAME 1: MEMORY (Smriti Match)
+    function initMemoryGame() {
+      document.getElementById('arena-title').textContent = '1. Smriti Match (Working Memory)';
+      document.getElementById('arena-instruction').textContent = 'Tap cards to find matching pairs. Adaptive AI scales pairs based on your level.';
+      const board = document.getElementById('arena-board');
+      const pairCount = Math.min(6, Math.max(3, state.aiLevel + 1));
+      const symbols = ['🪷', '🪔', '🥭', '☀️', '🏡', '🍵', '🐘', '🌺'].slice(0, pairCount);
+      const deck = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matched = 0;
+      let attempts = 0;
+      const startTime = performance.now();
+      document.getElementById('arena-live-stat').textContent = `Pairs: 0 / ${pairCount}`;
+
+      board.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full max-w-lg">
+        ${deck.map((sym, i) => `
+          <button type="button" data-idx="${i}" class="mem-card game-card-flip h-24 rounded-2xl theme-soft border-2 theme-border text-3xl font-bold flex items-center justify-center shadow-sm">
+            <span class="opacity-30 text-lg">?</span>
+          </button>
+        `).join('')}
+      </div>`;
+
+      board.querySelectorAll('.mem-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (flipped.length >= 2 || btn.dataset.done === '1' || flipped.some(f => f.idx === idx)) return;
+          btn.innerHTML = `<span>${deck[idx]}</span>`;
+          btn.style.backgroundColor = '#ffffff';
+          playTone(520, 0.08);
+          flipped.push({ idx, btn, sym: deck[idx] });
+
+          if (flipped.length === 2) {
+            attempts++;
+            const [a, b] = flipped;
+            if (a.sym === b.sym) {
+              a.btn.dataset.done = '1'; b.btn.dataset.done = '1';
+              a.btn.classList.add('border-emerald-500', 'bg-emerald-50');
+              b.btn.classList.add('border-emerald-500', 'bg-emerald-50');
+              matched++;
+              flipped = [];
+              playTone(740, 0.12);
+              document.getElementById('arena-live-stat').textContent = `Pairs: ${matched} / ${pairCount}`;
+              if (matched === pairCount) {
+                const elapsed = performance.now() - startTime;
+                const acc = Math.min(100, Math.round((pairCount / attempts) * 100));
+                recordGamePerformance('Memory', 'Smriti Match', acc, elapsed / attempts, pairCount + 1);
+              }
+            } else {
+              setTimeout(() => {
+                a.btn.innerHTML = '<span class="opacity-30 text-lg">?</span>';
+                b.btn.innerHTML = '<span class="opacity-30 text-lg">?</span>';
+                a.btn.style.backgroundColor = ''; b.btn.style.backgroundColor = '';
+                flipped = [];
+              }, 650);
+            }
+          }
+        });
+      });
+    }
+
+    // GAME 2: ATTENTION (Focus Pulse)
+    function initAttentionGame() {
+      document.getElementById('arena-title').textContent = '2. Focus Pulse (Selective Attention)';
+      document.getElementById('arena-instruction').textContent = 'Tap ONLY the Golden Sun (☀️) as fast as you can! Ignore distractors.';
+      const board = document.getElementById('arena-board');
+      const totalRounds = 6;
+      let round = 0;
+      let hits = 0;
+      let falseTaps = 0;
+      let reactionSum = 0;
+      let roundStart = performance.now();
+
+      function nextRound() {
+        if (round >= totalRounds) {
+          const acc = Math.max(0, Math.round(((hits - falseTaps * 0.5) / totalRounds) * 100));
+          const avgRt = hits > 0 ? reactionSum / hits : 2500;
+          recordGamePerformance('Attention', 'Focus Pulse', acc, avgRt, state.aiLevel + 2);
+          board.innerHTML = `<div class="text-center p-6"><p class="text-2xl font-extrabold text-emerald-700 mb-2">Session Complete!</p><p class="text-sm theme-text-muted">Accuracy: ${acc}% • Avg Reaction: ${Math.round(avgRt)} ms</p></div>`;
+          return;
+        }
+        round++;
+        document.getElementById('arena-live-stat').textContent = `Round ${round} / ${totalRounds}`;
+        const gridCount = Math.min(12, 4 + state.aiLevel);
+        const targetPos = Math.floor(Math.random() * gridCount);
+        const distractors = ['🌙', '☁️', '🍂', '🪨', '💧'];
+        roundStart = performance.now();
+
+        board.innerHTML = `<div class="grid grid-cols-3 sm:grid-cols-4 gap-3 w-full max-w-lg">
+          ${Array.from({ length: gridCount }).map((_, i) => {
+            const sym = i === targetPos ? '☀️' : distractors[i % distractors.length];
+            return `<button type="button" data-target="${i === targetPos ? 1 : 0}" class="att-btn h-20 rounded-2xl bg-white border-2 theme-border text-3xl flex items-center justify-center hover:bg-amber-50 shadow-sm">${sym}</button>`;
+          }).join('')}
+        </div>`;
+
+        board.querySelectorAll('.att-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.getAttribute('data-target') === '1') {
+              hits++;
+              reactionSum += (performance.now() - roundStart);
+              playTone(820, 0.09);
+              nextRound();
+            } else {
+              falseTaps++;
+              btn.classList.add('bg-rose-100', 'border-rose-400');
+              playTone(260, 0.14, 'sawtooth');
+            }
+          });
+        });
+      }
+      nextRound();
+    }
+
+    // GAME 3: LANGUAGE (Word Bridge - Multilingual + Voice)
+    function initLanguageGame() {
+      document.getElementById('arena-title').textContent = '3. Word Bridge (Multilingual Language)';
+      document.getElementById('arena-instruction').textContent = 'Read or listen to the clue, then tap or speak the matching word.';
+      const board = document.getElementById('arena-board');
+      const bank = {
+        en: [
+          { clue: 'Used to drink morning tea or coffee', ans: 'Cup', opts: ['Cup', 'Pillow', 'Umbrella', 'Shoe'] },
+          { clue: 'Shines brightly in the sky during the day', ans: 'Sun', opts: ['Moon', 'Sun', 'River', 'Chair'] },
+          { clue: 'Protects us from rain when walking outside', ans: 'Umbrella', opts: ['Spoon', 'Clock', 'Umbrella', 'Book'] },
+          { clue: 'Tells us the time for medicines', ans: 'Clock', opts: ['Clock', 'Plate', 'Tree', 'Key'] }
+        ],
+        kn: [
+          { clue: 'ಬೆಳಿಗ್ಗೆ ಚಹಾ ಅಥವಾ ಕಾಫಿ ಕುಡಿಯಲು ಬಳಸುವುದು', ans: 'ಲೋಟ (Cup)', opts: ['ಲೋಟ (Cup)', 'ದಿಂಬು', 'ಕೊಡೆ', 'ಚಪ್ಪಲಿ'] },
+          { clue: 'ಹಗಲಿನಲ್ಲಿ ಆಕಾಶದಲ್ಲಿ ಬೆಳಗುವುದು', ans: 'ಸೂರ್ಯ (Sun)', opts: ['ಚಂದ್ರ', 'ಸೂರ್ಯ (Sun)', 'ನದಿ', 'ಕುರ್ಚಿ'] },
+          { clue: 'ಮಳೆಯಿಂದ ರಕ್ಷಣೆ ನೀಡುವುದು', ans: 'ಕೊಡೆ (Umbrella)', opts: ['ಚಮಚ', 'ಗಡಿಯಾರ', 'ಕೊಡೆ (Umbrella)', 'ಪುಸ್ತಕ'] }
+        ],
+        hi: [
+          { clue: 'सुबह चाय या कॉफी पीने के लिए उपयोग होता है', ans: 'कप (Cup)', opts: ['कप (Cup)', 'तकिया', 'छाता', 'जूता'] },
+          { clue: 'दिन में आसमान में चमकता है', ans: 'सूरज (Sun)', opts: ['चाँद', 'सूरज (Sun)', 'नदी', 'कुर्सी'] },
+          { clue: 'बारिश से बचने के लिए उपयोग होता है', ans: 'छाता (Umbrella)', opts: ['चम्मच', 'घड़ी', 'छाता (Umbrella)', 'किताब'] }
+        ],
+        ta: [
+          { clue: 'காலை தேநீர் அல்லது காபி குடிக்க பயன்படுவது', ans: 'கோப்பை (Cup)', opts: ['கோப்பை (Cup)', 'தலையணை', 'குடை', 'காலணி'] },
+          { clue: 'பகலில் வானத்தில் பிரகாசிப்பது', ans: 'சூரியன் (Sun)', opts: ['நிலா', 'சூரியன் (Sun)', 'நதி', 'நாற்காலி'] },
+          { clue: 'மழையிலிருந்து பாதுகாப்பது', ans: 'குடை (Umbrella)', opts: ['கரண்டி', 'கடிகாரம்', 'குடை (Umbrella)', 'புத்தகம்'] }
+        ]
+      };
+      const items = bank[state.lang] || bank.en;
+      let idx = 0, correct = 0, rtSum = 0, qStart = performance.now();
+
+      function renderQ() {
+        if (idx >= items.length) {
+          const acc = Math.round((correct / items.length) * 100);
+          recordGamePerformance('Language', 'Word Bridge', acc, rtSum / items.length, correct + 2);
+          board.innerHTML = `<div class="text-center p-6"><p class="text-2xl font-extrabold text-emerald-700">Language Session Complete!</p><p class="text-sm theme-text-muted mt-1">Accuracy: ${acc}%</p></div>`;
+          return;
+        }
+        const q = items[idx];
+        qStart = performance.now();
+        document.getElementById('arena-live-stat').textContent = `Question ${idx + 1} / ${items.length}`;
+        board.innerHTML = `
+          <div class="w-full max-w-lg space-y-4 text-center">
+            <div class="p-5 rounded-2xl theme-soft border theme-border">
+              <p class="text-lg sm:text-xl font-extrabold">${q.clue}</p>
+              <button id="lang-speak-q" type="button" class="mt-3 px-4 py-1.5 rounded-xl bg-white border theme-border text-xs font-bold">🔊 Listen Clue</button>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${q.opts.map(o => `<button type="button" data-opt="${o}" class="lang-opt h-14 px-3 rounded-2xl bg-white border-2 theme-border font-bold text-sm hover:bg-sky-50">${o}</button>`).join('')}
+            </div>
+          </div>`;
+        document.getElementById('lang-speak-q').addEventListener('click', () => speakText(q.clue));
+        board.querySelectorAll('.lang-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            rtSum += (performance.now() - qStart);
+            if (btn.getAttribute('data-opt') === q.ans) {
+              correct++;
+              playTone(760, 0.12);
+            } else {
+              playTone(280, 0.12);
+            }
+            idx++;
+            renderQ();
+          });
+        });
+      }
+      renderQ();
+    }
+
+    // GAME 4: VISUOSPATIAL (Pathfinder Grid)
+    function initVisuospatialGame() {
+      document.getElementById('arena-title').textContent = '4. Pathfinder Grid (Visuospatial Route)';
+      document.getElementById('arena-instruction').textContent = 'Watch the glowing path from Start to Home, then tap the tiles in the same order!';
+      const board = document.getElementById('arena-board');
+      const gridDim = state.aiLevel >= 5 ? 4 : 3;
+      const totalCells = gridDim * gridDim;
+      const pathLen = Math.min(6, Math.max(3, state.aiLevel + 1));
+      const path = [];
+      while (path.length < pathLen) {
+        const r = Math.floor(Math.random() * totalCells);
+        if (!path.includes(r)) path.push(r);
+      }
+
+      let userStep = 0;
+      let locked = true;
+      let startTime = performance.now();
+      document.getElementById('arena-live-stat').textContent = 'Watch the path...';
+
+      board.innerHTML = `<div class="grid gap-3 w-full max-w-sm" style="grid-template-columns: repeat(${gridDim}, minmax(0, 1fr));">
+        ${Array.from({ length: totalCells }).map((_, i) => `
+          <button type="button" data-cell="${i}" class="vis-cell h-20 rounded-2xl theme-soft border-2 theme-border font-extrabold text-lg flex items-center justify-center transition"></button>
+        `).join('')}
+      </div>`;
+
+      const cells = board.querySelectorAll('.vis-cell');
+      path.forEach((cellIdx, stepIdx) => {
+        setTimeout(() => {
+          cells[cellIdx].style.backgroundColor = 'var(--primary)';
+          cells[cellIdx].style.color = '#ffffff';
+          cells[cellIdx].textContent = stepIdx === path.length - 1 ? '🏡' : stepIdx + 1;
+          playTone(440 + stepIdx * 65, 0.1);
+        }, stepIdx * 550);
+      });
+
+      setTimeout(() => {
+        cells.forEach(c => { c.style.backgroundColor = ''; c.style.color = ''; c.textContent = ''; });
+        locked = false;
+        startTime = performance.now();
+        document.getElementById('arena-live-stat').textContent = `Tap ${pathLen} tiles in order`;
+      }, path.length * 550 + 450);
+
+      cells.forEach(cell => {
+        cell.addEventListener('click', () => {
+          if (locked) return;
+          const idx = Number(cell.getAttribute('data-cell'));
+          if (idx === path[userStep]) {
+            cell.style.backgroundColor = 'var(--primary)';
+            cell.style.color = '#ffffff';
+            cell.textContent = userStep === path.length - 1 ? '🏡' : '✓';
+            playTone(680, 0.08);
+            userStep++;
+            if (userStep === path.length) {
+              locked = true;
+              const rt = (performance.now() - startTime) / path.length;
+              recordGamePerformance('Visuospatial', 'Pathfinder Grid', 100, rt, pathLen);
+            }
+          } else {
+            locked = true;
+            cell.classList.add('bg-rose-200');
+            playTone(220, 0.2);
+            const acc = Math.round((userStep / path.length) * 100);
+            recordGamePerformance('Visuospatial', 'Pathfinder Grid', acc, 1800, userStep);
+          }
+        });
+      });
+    }
+
+    // ===================== MEDICATION ALARMS =====================
+    function triggerAlarmModal(title, desc, medId = null, badgeText = 'Medication Alarm') {
+      activeAlarmMedId = medId;
+      document.getElementById('alarm-type-badge').textContent = badgeText;
+      document.getElementById('alarm-title').textContent = title;
+      document.getElementById('alarm-desc').textContent = desc;
+      document.getElementById('alarm-modal').classList.remove('hidden');
+      playTone(880, 0.25);
+      setTimeout(() => playTone(988, 0.25), 300);
+      speakText(`${badgeText}. ${title}. ${desc}`);
+    }
+
+    function renderMeds() {
+      const list = document.getElementById('med-list');
+      list.innerHTML = state.medications.map(m => `
+        <div class="p-4 rounded-2xl border theme-border bg-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl ${m.taken ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'} flex items-center justify-center font-bold">
+              <i data-lucide="pill" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <p class="font-extrabold text-base ${m.taken ? 'line-through opacity-60' : ''}">${m.name} <span class="text-xs font-semibold theme-text-muted">(${m.dose})</span></p>
+              <p class="text-xs theme-text-muted">⏰ ${m.time} • ${m.note || 'As prescribed'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-toggle-med="${m.id}" class="px-3.5 py-2 rounded-xl text-xs font-bold ${m.taken ? 'bg-emerald-100 text-emerald-800' : 'theme-primary-btn'}">
+              ${m.taken ? '✓ Taken' : 'Mark Taken'}
+            </button>
+            <button type="button" data-del-med="${m.id}" class="px-2.5 py-2 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-toggle-med]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-toggle-med'));
+          const med = state.medications.find(x => x.id === id);
+          if (med) { med.taken = !med.taken; saveEncryptedState(); renderMeds(); renderHome(); }
+        });
+      });
+      list.querySelectorAll('[data-del-med]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-del-med'));
+          state.medications = state.medications.filter(x => x.id !== id);
+          saveEncryptedState(); renderMeds(); renderHome();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    // ===================== LOCATION & LEAFLET MAP =====================
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    function initOrRefreshMap() {
+      const { homeLat, homeLng, curLat, curLng, safeRadiusM } = state.location;
+      if (!mapInstance) {
+        mapInstance = L.map('patient-map').setView([curLat, curLng], 15);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles © Esri'
+        }).addTo(mapInstance);
+      } else {
+        mapInstance.invalidateSize();
+      }
+      Object.values(mapMarkers).forEach(layer => mapInstance.removeLayer(layer));
+      mapMarkers.circle = L.circle([homeLat, homeLng], { radius: safeRadiusM, color: '#059669', fillOpacity: 0.12 }).addTo(mapInstance);
+      mapMarkers.home = L.marker([homeLat, homeLng]).addTo(mapInstance).bindPopup('<b>Home Safe Zone</b>');
+      mapMarkers.patient = L.marker([curLat, curLng]).addTo(mapInstance).bindPopup(`<b>${state.patientProfile.name}</b><br>Current Location`).openPopup();
+      mapMarkers.route = L.polyline([[curLat, curLng], [homeLat, homeLng]], { color: '#2563eb', weight: 4, dashArray: '8, 8' }).addTo(mapInstance);
+      mapInstance.fitBounds([[homeLat, homeLng], [curLat, curLng]], { padding: [45, 45], maxZoom: 16 });
+      updateLocationStatusUI();
+    }
+
+    function updateLocationStatusUI() {
+      const { homeLat, homeLng, curLat, curLng, safeRadiusM } = state.location;
+      const dist = haversineMeters(homeLat, homeLng, curLat, curLng);
+      const inside = dist <= safeRadiusM;
+      const card = document.getElementById('geofence-status-card');
+      const statusText = document.getElementById('geofence-status-text');
+      card.className = inside ? 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200' : 'p-4 rounded-2xl bg-rose-50 border border-rose-300';
+      statusText.className = inside ? 'text-lg font-extrabold text-emerald-900 mt-1' : 'text-lg font-extrabold text-rose-900 mt-1';
+      statusText.textContent = inside ? `Inside Safe Zone (${safeRadiusM}m)` : `ALERT: Outside Safe Zone (${dist}m away)!`;
+      document.getElementById('geofence-coords').textContent = `Lat: ${curLat.toFixed(4)}, Lng: ${curLng.toFixed(4)}`;
+      document.getElementById('route-distance-text').textContent = `Distance to Home: ${dist} meters`;
+
+      const dirNS = curLat > homeLat ? 'South' : 'North';
+      const dirEW = curLng > homeLng ? 'West' : 'East';
+      document.getElementById('route-steps-list').innerHTML = `
+        <li>Head <b>${dirNS}-${dirEW}</b> along main road for ~${Math.round(dist * 0.7)}m.</li>
+        <li>Look for landmark: <b>${state.patientProfile.address.split(',')[1] || 'Temple Road'}</b>.</li>
+        <li>Arrive safely at <b>Home (${state.patientProfile.address.split(',')[0]})</b>.</li>
+      `;
+      document.getElementById('kpi-safety').textContent = inside ? 'Inside Safe Zone' : 'Outside Safe Zone!';
+      document.getElementById('kpi-safety').className = inside ? 'text-xl font-extrabold mt-1 text-emerald-700' : 'text-xl font-extrabold mt-1 text-rose-700';
+      document.getElementById('kpi-dist-home').textContent = `${dist}m from Home`;
+    }
+
+    // ===================== DOCTORS & CONSULTATIONS =====================
+    function renderDoctors() {
+      const filter = document.getElementById('doc-spec-filter').value;
+      const list = filter === 'All' ? state.doctors : state.doctors.filter(d => d.spec === filter);
+      document.getElementById('doctors-grid').innerHTML = list.map(d => `
+        <div class="theme-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-start gap-4">
+            <div class="w-14 h-14 rounded-2xl theme-soft flex items-center justify-center shrink-0">
+              <i data-lucide="stethoscope" class="w-7 h-7" style="color: var(--primary);"></i>
+            </div>
+            <div>
+              <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full theme-soft">${d.spec}</span>
+              <h3 class="text-lg font-extrabold mt-1">${d.name}</h3>
+              <p class="text-xs theme-text-muted">${d.hospital}</p>
+              <p class="text-xs theme-text-muted mt-1">🗣️ ${d.langs} • 🕒 ${d.avail}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t theme-border">
+            <span class="text-sm font-extrabold">${d.fee}</span>
+            <button type="button" data-book-doc="${d.id}" class="h-10 px-4 rounded-xl theme-primary-btn text-xs font-bold">Book Consultation</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-book-doc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const doc = state.doctors.find(x => x.id === Number(btn.getAttribute('data-book-doc')));
+          if (!doc) return;
+          document.getElementById('book-doc-id').value = doc.id;
+          document.getElementById('book-doc-name').textContent = `Consult ${doc.name}`;
+          document.getElementById('book-doc-spec').textContent = `${doc.spec} — ${doc.hospital}`;
+          document.getElementById('book-date').value = '2026-12-20';
+          document.getElementById('booking-modal').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('appointments-list').innerHTML = state.appointments.map(a => `
+        <div class="p-3.5 rounded-2xl theme-soft flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-sm">${a.doctorName} <span class="text-xs font-semibold theme-text-muted">(${a.spec})</span></p>
+            <p class="text-xs theme-text-muted">📅 ${a.date} at ${a.time} — ${a.reason}</p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Reminder Active</span>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // ===================== CHARTS & CAREGIVER ALERTS =====================
+    function renderCharts() {
+      const labels = state.gameSessions.map(s => `${s.game.slice(0, 3)} (${s.timestamp})`);
+      const accData = state.gameSessions.map(s => s.accuracy);
+      const spanData = state.gameSessions.map(s => s.memorySpan * 10);
+      const rtData = state.gameSessions.map(s => s.reactionMs);
+
+      if (chartAccuracy) chartAccuracy.destroy();
+      if (chartReaction) chartReaction.destroy();
+
+      chartAccuracy = new Chart(document.getElementById('chart-accuracy'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Accuracy (%)', data: accData, borderColor: '#216e57', backgroundColor: 'rgba(33,110,87,0.12)', tension: 0.35, fill: true },
+            { label: 'Memory Span (x10)', data: spanData, borderColor: '#d97706', borderDash: [5, 5], tension: 0.35 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      chartReaction = new Chart(document.getElementById('chart-reaction'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Reaction Time (ms)', data: rtData, backgroundColor: '#0d6e8a', borderRadius: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    function renderCaregiverAlerts() {
+      document.getElementById('caregiver-alerts-list').innerHTML = state.caregiverAlerts.map(a => `
+        <div class="p-4 rounded-2xl border ${a.severity === 'high' ? 'bg-rose-50 border-rose-300 text-rose-900' : 'theme-soft theme-border'}">
+          <div class="flex items-center justify-between">
+            <p class="font-extrabold text-sm">${a.severity === 'high' ? '🚨 ' : 'ℹ️ '}${a.title}</p>
+            <span class="text-xs opacity-75">${a.time}</span>
+          </div>
+          <p class="text-xs mt-1">${a.detail}</p>
+        </div>
+      `).join('');
+    }
+
+    // ===================== HOME, PROFILE & ADMIN RENDER =====================
+    function renderHome() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.getElementById('home-date-str').textContent = new Date().toDateString();
+      document.getElementById('home-greeting').textContent = `${dict.greeting_prefix}, ${state.patientProfile.name}`;
+      const avgAcc = state.gameSessions.length
+        ? Math.round(state.gameSessions.reduce((s, x) => s + x.accuracy, 0) / state.gameSessions.length)
+        : 85;
+      document.getElementById('kpi-level').innerHTML = `${state.aiLevel} <span class="text-sm font-semibold theme-text-muted">/ 10</span>`;
+      document.getElementById('kpi-session-len').textContent = `${state.sessionMinutes} min target session`;
+      document.getElementById('kpi-accuracy').textContent = `${avgAcc}%`;
+      document.getElementById('kpi-games-count').textContent = `${state.gameSessions.length} sessions logged`;
+
+      const nextMed = state.medications.find(m => !m.taken) || state.medications[0];
+      document.getElementById('kpi-next-pill').textContent = nextMed ? nextMed.name : 'All Taken';
+      document.getElementById('kpi-next-pill-time').textContent = nextMed ? nextMed.time : 'Great job!';
+
+      document.getElementById('activity-total-badge').textContent = `${state.gameSessions.length} Activities`;
+      document.getElementById('home-activity-list').innerHTML = [...state.gameSessions].reverse().map(s => `
+        <div class="p-3 rounded-2xl theme-soft flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm">${s.title} <span class="text-xs theme-text-muted">(${s.game} • Lvl ${s.level})</span></p>
+            <p class="text-xs theme-text-muted">${s.timestamp}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-extrabold text-sm text-emerald-700">${s.accuracy}%</p>
+            <p class="text-xs theme-text-muted">${s.reactionMs} ms</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderProfileForm() {
+      const p = state.patientProfile;
+      document.getElementById('prof-name').value = p.name;
+      document.getElementById('prof-age').value = p.age;
+      document.getElementById('prof-blood').value = p.bloodGroup;
+      document.getElementById('prof-phone').value = p.phone;
+      document.getElementById('prof-address').value = p.address;
+      document.getElementById('prof-allergies').value = p.allergies;
+      document.getElementById('prof-routine').value = p.routine;
+    }
+
+    function renderAdmin() {
+      document.getElementById('login-audit-tbody').innerHTML = state.loginLogs.map(l => `
+        <tr>
+          <td class="py-2.5 pr-4 font-bold">${l.name}</td>
+          <td class="py-2.5 pr-4 theme-text-muted">${l.email}</td>
+          <td class="py-2.5 pr-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold theme-soft">${l.role}</span></td>
+          <td class="py-2.5 pr-4 text-xs theme-text-muted">${l.timestamp}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${l.status}</span></td>
+        </tr>
+      `).join('');
+      updateNetworkUI();
+      saveEncryptedState();
+    }
+
+    function renderAll() {
+      applyTheme();
+      applyLanguage();
+      updateNetworkUI();
+      renderHome();
+      renderMeds();
+      renderDoctors();
+      renderCaregiverAlerts();
+      renderProfileForm();
+      renderAdmin();
+      lucide.createIcons();
+    }
+
+    // ===================== EVENT WIRING & INIT =====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadEncryptedState();
+      applyTheme();
+      applyLanguage();
+      updateNetworkUI();
+      lucide.createIcons();
+
+      // Live Clock & Medication Alarm Checker
+      setInterval(() => {
+        const now = new Date();
+        const hhmm = now.toTimeString().slice(0, 5);
+        const clockEl = document.getElementById('live-clock-badge');
+        if (clockEl) clockEl.textContent = `Time: ${now.toLocaleTimeString()}`;
+        if (state.currentUser && triggeredMinuteKey !== hhmm) {
+          const due = state.medications.find(m => !m.taken && m.time === hhmm);
+          if (due) {
+            triggeredMinuteKey = hhmm;
+            triggerAlarmModal(`Time for ${due.name}`, `${due.dose} — ${due.note}`, due.id);
+          }
+        }
+      }, 1000);
+
+      // Auth Tab Toggle
+      document.getElementById('show-login-tab').addEventListener('click', () => {
+        document.getElementById('login-form').classList.remove('hidden');
+        document.getElementById('signup-form').classList.add('hidden');
+      });
+      document.getElementById('show-signup-tab').addEventListener('click', () => {
+        document.getElementById('signup-form').classList.remove('hidden');
+        document.getElementById('login-form').classList.add('hidden');
+      });
+
+      // Demo Login Buttons
+      document.querySelectorAll('.demo-login-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('login-email').value = btn.getAttribute('data-email');
+          document.getElementById('login-password').value = btn.getAttribute('data-pass');
+          document.getElementById('login-form').dispatchEvent(new Event('submit'));
+        });
+      });
+
+      // Login Submit
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const pass = document.getElementById('login-password').value;
+        const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pass);
+        const box = document.getElementById('login-status-box');
+        if (!user) {
+          box.className = 'p-3.5 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200';
+          box.textContent = 'Invalid email or password. Try a demo login button on the left.';
+          box.classList.remove('hidden');
+          return;
+        }
+        box.classList.add('hidden');
+        handleLoginSuccess(user);
+      });
+
+      // Signup Submit
+      document.getElementById('signup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const role = document.getElementById('signup-role').value;
+        const password = document.getElementById('signup-password').value;
+        if (state.users.some(u => u.email.toLowerCase() === email)) {
+          showToast('Account Exists', 'Please login with this email.', 'warn');
+          return;
+        }
+        const newUser = { id: Date.now(), name, email, role, password };
+        state.users.push(newUser);
+        if (role === 'Patient') state.patientProfile.name = name;
+        handleLoginSuccess(newUser);
+      });
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        state.currentUser = null;
+        saveEncryptedState();
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('main-nav').classList.add('hidden');
+        document.getElementById('user-header-pill').classList.add('hidden');
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('ai-fab-btn').classList.add('hidden');
+        document.getElementById('ai-assistant-modal').classList.add('hidden');
+        showToast('Logged Out', 'Session closed safely.', 'info');
+      });
+
+      document.getElementById('dismiss-login-banner').addEventListener('click', () => {
+        document.getElementById('login-success-banner').classList.add('hidden');
+      });
+
+      // Language & Theme
+      document.getElementById('lang-select').addEventListener('change', (e) => {
+        state.lang = e.target.value;
+        saveEncryptedState();
+        applyLanguage();
+        if (activeTab === 'games' && activeGame === 'language') initLanguageGame();
+      });
+      document.getElementById('theme-select').addEventListener('change', (e) => {
+        state.theme = e.target.value;
+        saveEncryptedState();
+        applyTheme();
+      });
+
+      // Voice & Network
+      document.getElementById('voice-cmd-btn').addEventListener('click', startVoiceCommand);
+      document.getElementById('toggle-network-btn').addEventListener('click', () => {
+        state.online = !state.online;
+        updateNetworkUI();
+        saveEncryptedState();
+        showToast(state.online ? 'Back Online' : 'Offline Mode Enabled', state.online ? 'Ready to sync encrypted data.' : 'Data is encrypted and queued locally.', 'info');
+      });
+
+      // Navigation Tabs & Quick Jumps
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      document.querySelectorAll('[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump')));
+      });
+
+      // Home Read Aloud
+      document.getElementById('speak-summary-btn').addEventListener('click', () => {
+        speakText(`${document.getElementById('home-greeting').textContent}. ${document.getElementById('home-ai-summary').textContent}`);
+      });
+
+      // Games Wiring
+      document.querySelectorAll('.game-select-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGame = btn.getAttribute('data-game');
+          startSelectedGame();
+        });
+      });
+      document.getElementById('arena-start-btn').addEventListener('click', startSelectedGame);
+      document.getElementById('arena-speak-btn').addEventListener('click', () => {
+        speakText(`${document.getElementById('arena-title').textContent}. ${document.getElementById('arena-instruction').textContent}`);
+      });
+
+      // Meds Form & Alarm Modal
+      document.getElementById('med-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.medications.push({
+          id: Date.now(),
+          name: document.getElementById('med-name').value.trim(),
+          time: document.getElementById('med-time').value,
+          dose: document.getElementById('med-dose').value.trim(),
+          note: document.getElementById('med-note').value.trim(),
+          taken: false
+        });
+        e.target.reset();
+        saveEncryptedState();
+        renderMeds();
+        renderHome();
+        showToast('Pill Reminder Saved', 'Alarm scheduled.', 'success');
+      });
+      document.getElementById('test-alarm-btn').addEventListener('click', () => {
+        const m = state.medications.find(x => !x.taken) || state.medications[0];
+        triggerAlarmModal(m ? `Time for ${m.name}` : 'Time for Morning Medicine', m ? `${m.dose} — ${m.note}` : 'Take 1 tablet with water', m ? m.id : null);
+      });
+      document.getElementById('alarm-taken-btn').addEventListener('click', () => {
+        if (activeAlarmMedId) {
+          const med = state.medications.find(x => x.id === activeAlarmMedId);
+          if (med) med.taken = true;
+          saveEncryptedState(); renderMeds(); renderHome();
+        }
+        document.getElementById('alarm-modal').classList.add('hidden');
+        showToast('Medicine Marked Taken', 'Great job staying on schedule!', 'success');
+      });
+      document.getElementById('alarm-snooze-btn').addEventListener('click', () => {
+        document.getElementById('alarm-modal').classList.add('hidden');
+        showToast('Alarm Snoozed', 'We will remind you again in 10 minutes.', 'info');
+      });
+
+      // Location Controls
+      document.getElementById('use-gps-btn').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('GPS Unavailable', 'Using Muddenahalli safe-zone coordinates.', 'warn');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(pos => {
+          state.location.curLat = pos.coords.latitude;
+          state.location.curLng = pos.coords.longitude;
+          saveEncryptedState();
+          initOrRefreshMap();
+          showToast('Live GPS Updated', 'Patient marker moved to current GPS.', 'success');
+        }, () => showToast('GPS Permission Denied', 'Showing Muddenahalli reference map.', 'warn'));
+      });
+      document.getElementById('sim-wander-btn').addEventListener('click', () => {
+        state.location.curLat = state.location.homeLat + 0.0085;
+        state.location.curLng = state.location.homeLng + 0.0062;
+        state.caregiverAlerts.unshift({
+          id: Date.now(), severity: 'high',
+          title: 'Geofence Wander Alert',
+          detail: `${state.patientProfile.name} moved outside the 500m Home Safe Zone. Voice route-home activated.`,
+          time: new Date().toLocaleTimeString()
+        });
+        saveEncryptedState();
+        initOrRefreshMap();
+        renderCaregiverAlerts();
+        playTone(620, 0.25);
+        showToast('Safe-Zone Alert!', 'Patient wandered outside 500m radius.', 'error');
+      });
+      document.getElementById('return-home-sim-btn').addEventListener('click', () => {
+        state.location.curLat = state.location.homeLat + 0.0003;
+        state.location.curLng = state.location.homeLng + 0.0003;
+        saveEncryptedState();
+        initOrRefreshMap();
+        showToast('Returned Home', 'Patient is back inside the Safe Zone.', 'success');
+      });
+      document.getElementById('guide-home-voice-btn').addEventListener('click', () => {
+        const dist = document.getElementById('route-distance-text').textContent;
+        speakText(`${dist}. Follow the blue path on your screen back to ${state.patientProfile.address}.`);
+      });
+
+      // Doctors & Booking
+      document.getElementById('doc-spec-filter').addEventListener('change', renderDoctors);
+      document.getElementById('close-booking-modal').addEventListener('click', () => document.getElementById('booking-modal').classList.add('hidden'));
+      document.getElementById('booking-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const doc = state.doctors.find(d => d.id === Number(document.getElementById('book-doc-id').value));
+        const date = document.getElementById('book-date').value;
+        const time = document.getElementById('book-time').value;
+        const reason = document.getElementById('book-reason').value.trim();
+        state.appointments.unshift({ id: Date.now(), doctorName: doc.name, spec: doc.spec, date, time, reason });
+        document.getElementById('booking-modal').classList.add('hidden');
+        saveEncryptedState();
+        renderDoctors();
+        showToast('Consultation Booked', `Reminder set for ${doc.name} on ${date} at ${time}.`, 'success');
+      });
+
+      // Caregiver Sim Drop
+      document.getElementById('sim-drop-btn').addEventListener('click', () => {
+        recordGamePerformance('Memory', 'Baseline Check', 58, 2650, 3);
+        renderCharts();
+      });
+
+      // Patient Profile Save
+      document.getElementById('patient-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.patientProfile = {
+          name: document.getElementById('prof-name').value.trim(),
+          age: Number(document.getElementById('prof-age').value),
+          bloodGroup: document.getElementById('prof-blood').value.trim(),
+          phone: document.getElementById('prof-phone').value.trim(),
+          address: document.getElementById('prof-address').value.trim(),
+          allergies: document.getElementById('prof-allergies').value.trim(),
+          routine: document.getElementById('prof-routine').value.trim()
+        };
+        saveEncryptedState();
+        renderHome();
+        showToast('Patient Details Saved', 'Reminders and greetings updated.', 'success');
+      });
+
+      // Admin Sync & SQL Export
+      document.getElementById('sync-now-btn').addEventListener('click', () => {
+        if (!state.online) {
+          showToast('Offline', 'Switch to Online mode to sync encrypted queue.', 'warn');
+          return;
+        }
+        const count = state.syncQueue.length;
+        state.syncQueue = [];
+        saveEncryptedState();
+        updateNetworkUI();
+        showToast('Encrypted Sync Complete', `${count} queued packet(s) synced to server.`, 'success');
+      });
+
+      // ===================== SMRITI AI CARE ASSISTANT =====================
+      let aiAutoSpeak = true;
+      const aiModal = document.getElementById('ai-assistant-modal');
+      const aiMessagesEl = document.getElementById('ai-chat-messages');
+
+      function appendAIMessage(sender, text, actionBtn = null) {
+        const isAI = sender === 'ai';
+        const wrap = document.createElement('div');
+        wrap.className = isAI ? 'flex flex-col items-start gap-1.5' : 'flex flex-col items-end';
+        const bubble = document.createElement('div');
+        bubble.className = isAI
+          ? 'max-w-[88%] p-3.5 rounded-2xl rounded-tl-sm bg-white border theme-border text-sm leading-relaxed shadow-sm'
+          : 'max-w-[85%] p-3.5 rounded-2xl rounded-tr-sm theme-primary-btn text-sm font-semibold shadow-sm';
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+
+        if (isAI) {
+          const controls = document.createElement('div');
+          controls.className = 'flex flex-wrap items-center gap-2';
+          const speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
+          speakBtn.className = 'px-2.5 py-1 rounded-lg bg-white border theme-border text-xs font-bold hover:bg-slate-50';
+          speakBtn.textContent = '🔊 Speak';
+          speakBtn.addEventListener('click', () => speakText(text));
+          controls.appendChild(speakBtn);
+
+          if (actionBtn) {
+            const act = document.createElement('button');
+            act.type = 'button';
+            act.className = 'px-3 py-1 rounded-lg theme-primary-btn text-xs font-bold';
+            act.textContent = actionBtn.label;
+            act.addEventListener('click', () => {
+              aiModal.classList.add('hidden');
+              actionBtn.onClick();
+            });
+            controls.appendChild(act);
+          }
+          wrap.appendChild(controls);
+          if (aiAutoSpeak) speakText(text);
+        }
+        aiMessagesEl.appendChild(wrap);
+        aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
+      }
+
+      function generateAIResponse(rawQuery) {
+        const q = rawQuery.toLowerCase();
+        const p = state.patientProfile;
+        const pendingMeds = state.medications.filter(m => !m.taken);
+        const takenMeds = state.medications.filter(m => m.taken);
+        const dist = haversineMeters(state.location.homeLat, state.location.homeLng, state.location.curLat, state.location.curLng);
+        const inside = dist <= state.location.safeRadiusM;
+        const avgAcc = state.gameSessions.length
+          ? Math.round(state.gameSessions.reduce((sum, x) => sum + x.accuracy, 0) / state.gameSessions.length)
+          : 85;
+        const nextAppt = state.appointments[0];
+        const prefix = (I18N[state.lang] && I18N[state.lang].greeting_prefix) || 'Namaste';
+
+        if (q.includes('pill') || q.includes('med') || q.includes('tablet') || q.includes('dose') || q.includes('ಮಾತ್ರೆ') || q.includes('दवा')) {
+          if (pendingMeds.length === 0) {
+            return {
+              text: `${prefix} ${p.name}! You have taken all ${takenMeds.length} scheduled medicines today. Great job staying on track!`,
+              action: { label: 'View Pill Schedule', onClick: () => switchTab('meds') }
+            };
+          }
+          const next = pendingMeds[0];
+          return {
+            text: `You have ${pendingMeds.length} pending medicine(s). Next up is ${next.name} (${next.dose}) at ${next.time} — ${next.note || 'with water'}.`,
+            action: { label: 'Open Pills & Alarms', onClick: () => switchTab('meds') }
+          };
+        }
+
+        if (q.includes('where') || q.includes('home') || q.includes('lost') || q.includes('route') || q.includes('loc') || q.includes('ದಾರಿ') || q.includes('घर')) {
+          return {
+            text: inside
+              ? `You are safe! You are ${dist} meters from your home (${p.address}), well inside your ${state.location.safeRadiusM}m Safe Zone.`
+              : `You are ${dist} meters away from your home (${p.address}). Tap below to see the blue path and hear turn-by-turn voice directions back home.`,
+            action: { label: 'Open Route Home Map', onClick: () => switchTab('location') }
+          };
+        }
+
+        if (q.includes('score') || q.includes('game') || q.includes('memory') || q.includes('brain') || q.includes('level')) {
+          return {
+            text: `Your average cognitive accuracy is ${avgAcc}% across ${state.gameSessions.length} sessions, and your Adaptive AI Level is ${state.aiLevel}/10 (${state.sessionMinutes}-min target). Today I recommend playing Pathfinder Grid or Smriti Match!`,
+            action: { label: 'Play 4 AI Games', onClick: () => switchTab('games') }
+          };
+        }
+
+        if (q.includes('doc') || q.includes('appoint') || q.includes('consult')) {
+          return nextAppt
+            ? {
+                text: `Your next consultation is with ${nextAppt.doctorName} (${nextAppt.spec}) on ${nextAppt.date} at ${nextAppt.time} for: ${nextAppt.reason}.`,
+                action: { label: 'Open Doctor Page', onClick: () => switchTab('doctors') }
+              }
+            : {
+                text: `You have no upcoming doctor appointments booked yet. You can browse Neurologists and Cognitive Therapists anytime.`,
+                action: { label: 'Find a Doctor', onClick: () => switchTab('doctors') }
+              };
+        }
+
+        if (q.includes('calm') || q.includes('confus') || q.includes('scared') || q.includes('who am i') || q.includes('help')) {
+          return {
+            text: `${prefix} ${p.name}, take a slow deep breath—you are safe. Today is ${new Date().toDateString()}. Your home is ${p.address}, and your emergency contact is ${p.phone}. Everything is okay.`,
+            action: { label: 'View My Details', onClick: () => switchTab('profile') }
+          };
+        }
+
+        // Default: "What should I do next?"
+        const nextMedStr = pendingMeds.length ? `Next pill: ${pendingMeds[0].name} at ${pendingMeds[0].time}.` : 'All pills for today are taken.';
+        const apptStr = nextAppt ? `Upcoming doctor visit: ${nextAppt.doctorName} on ${nextAppt.date}.` : '';
+        return {
+          text: `${prefix} ${p.name}! Here is your plan: ${nextMedStr} You are ${dist}m from home (${inside ? 'Safe Zone' : 'Outside Safe Zone'}). Your AI brain training is at Level ${state.aiLevel} (${avgAcc}% avg). ${apptStr}`,
+          action: { label: 'Start Brain Game', onClick: () => switchTab('games') }
+        };
+      }
+
+      function openAIAssistant() {
+        aiModal.classList.remove('hidden');
+        if (aiMessagesEl.children.length === 0) {
+          const p = state.patientProfile;
+          appendAIMessage('ai', `Namaste ${p.name}! I am SmritiAI, your personal care assistant. Tap any question above or ask me about your pills, route home, brain games, or today's schedule.`);
+        }
+        lucide.createIcons();
+      }
+
+      document.getElementById('ai-fab-btn').addEventListener('click', openAIAssistant);
+      document.getElementById('home-open-ai-btn').addEventListener('click', openAIAssistant);
+      document.getElementById('close-ai-modal').addEventListener('click', () => aiModal.classList.add('hidden'));
+
+      document.getElementById('ai-autospeak-btn').addEventListener('click', (e) => {
+        aiAutoSpeak = !aiAutoSpeak;
+        e.target.textContent = aiAutoSpeak ? '🔊 Auto-Speak: ON' : '🔇 Auto-Speak: OFF';
+      });
+
+      document.querySelectorAll('.ai-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const prompt = chip.getAttribute('data-ai-prompt');
+          appendAIMessage('user', prompt);
+          const reply = generateAIResponse(prompt);
+          setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+        });
+      });
+
+      document.getElementById('ai-chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('ai-chat-input');
+        const q = inp.value.trim();
+        if (!q) return;
+        inp.value = '';
+        appendAIMessage('user', q);
+        const reply = generateAIResponse(q);
+        setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+      });
+
+      document.getElementById('ai-mic-btn').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast('Voice Input', 'Speech-to-text requires Chrome/Edge/Android WebView. Please type or tap a quick chip.', 'warn');
+          return;
+        }
+        const rec = new SR();
+        rec.lang = (I18N[state.lang] && I18N[state.lang].locale) || 'en-IN';
+        rec.interimResults = false;
+        showToast('SmritiAI Listening...', 'Speak your question now.', 'info');
+        rec.onresult = (ev) => {
+          const spoken = ev.results[0][0].transcript;
+          appendAIMessage('user', spoken);
+          const reply = generateAIResponse(spoken);
+          setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+        };
+        rec.onerror = () => showToast('Voice Stopped', 'Could not hear clearly. Please try again.', 'warn');
+        rec.start();
+      });
+
+      document.getElementById('export-sql-btn').addEventListener('click', () => {
+        const sqlLines = [
+          '-- SmritiCare Live SQL Audit Export',
+          ...state.loginLogs.map(l => `INSERT INTO login_audit_logs (name, email, role, login_time, status) VALUES ('${l.name}', '${l.email}', '${l.role}', '${l.timestamp}', '${l.status}');`),
+          ...state.gameSessions.map(g => `INSERT INTO game_sessions (domain, title, accuracy, reaction_ms, memory_span, ai_level) VALUES ('${g.game}', '${g.title}', ${g.accuracy}, ${g.reactionMs}, ${g.memorySpan}, ${g.level});`)
+        ].join('\n');
+        const blob = new Blob([sqlLines], { type: 'text/sql' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'smriticare_audit_export.sql';
+        a.click();
+        showToast('SQL Exported', 'Downloaded smriticare_audit_export.sql', 'success');
+      });
+    });
+  </script>
+</body>
+</html>

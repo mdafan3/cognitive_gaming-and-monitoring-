@@ -9,6 +9,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="api-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -530,11 +531,6 @@
           <span id="voice-btn-label" class="hidden md:inline">Voice</span>
         </button>
 
-        <!-- Offline / Online Simulation Toggle -->
-        <button id="toggle-network-btn" type="button" class="h-10 px-3 rounded-xl border theme-border bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50">
-          <span id="network-btn-label">Test Offline</span>
-        </button>
-
         <!-- User Pill / Logout -->
         <div id="user-header-pill" class="hidden items-center gap-2 pl-2 border-l theme-border">
           <span id="header-user-name" class="text-sm font-bold"></span>
@@ -570,8 +566,8 @@
         <button data-tab="profile" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
           <i data-lucide="user-round" class="w-4 h-4"></i><span data-i18n="nav_profile">Patient Details</span>
         </button>
-        <button data-tab="admin" class="nav-tab px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
-          <i data-lucide="database" class="w-4 h-4"></i><span data-i18n="nav_admin">SQL &amp; Sync</span>
+        <button data-tab="admin" class="nav-tab hidden px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap flex items-center gap-2 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i><span data-i18n="nav_admin">Owner Audit</span>
         </button>
       </div>
     </nav>
@@ -608,7 +604,7 @@
         <div>
           <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold mb-4 bg-white border theme-border">
             <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
-            <span data-i18n="auth_badge">Offline-First &amp; AES-Encrypted</span>
+            <span data-i18n="auth_badge">Private Server &amp; Secure Login</span>
           </span>
           <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3" data-i18n="auth_hero_title">Gentle, Intelligent Daily Care for Memory &amp; Safety</h2>
           <p class="text-sm sm:text-base theme-text-muted mb-6" data-i18n="auth_hero_desc">Adaptive AI brain games, regional voice guidance, pill alarms, live safe-zone route tracking, and doctor consultations in one calm interface.</p>
@@ -628,12 +624,7 @@
           </div>
         </div>
         <div class="auth-demo mt-6 pt-4 border-t theme-border">
-          <p class="text-xs font-bold uppercase tracking-wider theme-text-muted mb-2" data-i18n="quick_demo_label">1-Click Demo Login:</p>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="patient@smriticare.in" data-pass="care123">Patient (Raghavendra)</button>
-            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="caregiver@smriticare.in" data-pass="care123">Caregiver (Ananya)</button>
-            <button type="button" class="demo-login-btn px-3 py-2 rounded-xl bg-white border theme-border text-xs font-bold hover:bg-slate-50" data-email="creator@smriticare.in" data-pass="admin123">App Creator / SQL</button>
-          </div>
+          <p class="text-xs theme-text-muted">Your account is stored securely on the SmritiCare server. Sign up to create an account.</p>
         </div>
       </div>
 
@@ -657,11 +648,11 @@
         <form id="login-form" class="space-y-4">
           <div>
             <label class="block text-sm font-bold mb-1.5" for="login-email" data-i18n="email_label">Email Address</label>
-            <input id="login-email" type="email" required value="patient@smriticare.in" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
+            <input id="login-email" type="email" required autocomplete="username" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
           </div>
           <div>
             <label class="block text-sm font-bold mb-1.5" for="login-password" data-i18n="password_label">Password</label>
-            <input id="login-password" type="password" required value="care123" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
+            <input id="login-password" type="password" required autocomplete="current-password" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none focus:ring-2" />
           </div>
           <div id="login-status-box" class="hidden p-3.5 rounded-xl text-sm font-bold"></div>
           <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-base shadow-sm transition" data-i18n="login_submit">Sign In Securely</button>
@@ -683,12 +674,12 @@
               <select id="signup-role" class="w-full h-12 px-3 rounded-xl border theme-border bg-white text-slate-900 font-semibold">
                 <option value="Patient">Patient</option>
                 <option value="Caregiver">Caregiver</option>
-                <option value="Clinician">Clinician / Admin</option>
+                <option value="Clinician">Clinician</option>
               </select>
             </div>
             <div>
               <label class="block text-sm font-bold mb-1.5" for="signup-password" data-i18n="password_label">Password</label>
-              <input id="signup-password" type="password" required minlength="4" placeholder="••••••" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none" />
+              <input id="signup-password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" class="w-full h-12 px-4 rounded-xl border theme-border bg-white text-slate-900 focus:outline-none" />
             </div>
           </div>
           <button type="submit" class="w-full h-12 rounded-xl theme-primary-btn font-bold text-base shadow-sm transition" data-i18n="signup_submit">Create Account</button>
@@ -704,7 +695,7 @@
           <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600 shrink-0"></i>
           <div>
             <p class="font-extrabold text-sm sm:text-base" id="login-success-text">Login Successful!</p>
-            <p class="text-xs text-emerald-800" id="login-success-sub">Session authenticated and logged to SQL Audit Trail.</p>
+            <p class="text-xs text-emerald-800" id="login-success-sub">Your data is stored securely with your account.</p>
           </div>
         </div>
         <button id="dismiss-login-banner" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-emerald-200">OK</button>
@@ -715,8 +706,8 @@
         <div class="home-hero theme-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <p class="text-xs font-extrabold uppercase tracking-wider mb-1" style="color: var(--primary);" id="home-date-str"></p>
-            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2" id="home-greeting">Namaste, Raghavendra Rao</h2>
-            <p class="text-sm sm:text-base theme-text-muted max-w-2xl" id="home-ai-summary">Adaptive AI Coach recommends Level 3 (5-minute session) today based on your 88% accuracy baseline.</p>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2" id="home-greeting">Welcome to SmritiCare</h2>
+            <p class="text-sm sm:text-base theme-text-muted max-w-2xl" id="home-ai-summary">Complete a cognitive game to start building your personal activity history.</p>
           </div>
           <div class="flex flex-wrap gap-3">
             <button id="speak-summary-btn" type="button" class="h-12 px-5 rounded-2xl theme-primary-btn font-bold text-sm flex items-center gap-2 shadow-sm">
@@ -749,8 +740,8 @@
               <p class="text-xs font-bold theme-text-muted uppercase" data-i18n="kpi_accuracy">Avg Accuracy</p>
               <span class="stat-icon"><i data-lucide="target" class="w-5 h-5"></i></span>
             </div>
-            <p class="text-3xl font-extrabold mt-1" id="kpi-accuracy">88%</p>
-            <p class="text-xs theme-text-muted mt-1" id="kpi-games-count">5 sessions logged</p>
+            <p class="text-3xl font-extrabold mt-1" id="kpi-accuracy">0%</p>
+            <p class="text-xs theme-text-muted mt-1" id="kpi-games-count">0 sessions logged</p>
           </div>
           <div class="theme-card rounded-2xl p-5 dashboard-stat stat-medication">
             <div class="stat-heading">
@@ -934,8 +925,8 @@
               <button id="use-gps-btn" type="button" class="h-10 px-4 rounded-xl theme-primary-btn text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="locate-fixed" class="w-4 h-4"></i> Use My Live GPS
               </button>
-              <button id="sim-wander-btn" type="button" class="h-10 px-4 rounded-xl bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">
-                Simulate Outside Safe Zone
+              <button id="open-google-maps-btn" type="button" class="h-10 px-4 rounded-xl bg-white border theme-border text-xs font-bold">
+                Open Route in Google Maps
               </button>
               <button id="guide-home-voice-btn" type="button" class="h-10 px-4 rounded-xl theme-soft border theme-border text-xs font-bold flex items-center gap-1.5">
                 <i data-lucide="volume-2" class="w-4 h-4"></i> Voice Route Home
@@ -950,17 +941,14 @@
             <div class="space-y-4">
               <div id="geofence-status-card" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
                 <p class="text-xs font-bold uppercase text-emerald-700">Safe Zone Status</p>
-                <p id="geofence-status-text" class="text-lg font-extrabold text-emerald-900 mt-1">Inside Safe Zone (500m)</p>
-                <p id="geofence-coords" class="text-xs text-emerald-800 mt-1">Lat: 13.4074, Lng: 77.6965</p>
+                <p id="geofence-status-text" class="text-lg font-extrabold text-emerald-900 mt-1">Tap “Use My Live GPS” to show your location</p>
+                <p id="geofence-coords" class="text-xs text-emerald-800 mt-1">Current location unavailable</p>
               </div>
               <div class="p-4 rounded-2xl theme-soft space-y-2">
                 <p class="text-xs font-bold uppercase theme-text-muted">Turn-by-Turn Route Back Home</p>
-                <p id="route-distance-text" class="text-base font-extrabold">Distance to Home: 42 meters</p>
+                <p id="route-distance-text" class="text-base font-extrabold">Location permission is needed for routing</p>
                 <ol id="route-steps-list" class="text-sm space-y-1.5 list-decimal list-inside theme-text-muted"></ol>
               </div>
-              <button id="return-home-sim-btn" type="button" class="w-full h-11 rounded-xl border theme-border bg-white font-bold text-sm hover:bg-slate-50">
-                Reset Patient to Home Safe Zone
-              </button>
             </div>
           </div>
         </div>
@@ -1051,6 +1039,14 @@
               <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Home Address (Safe Zone Anchor)</label>
               <input id="prof-address" type="text" required class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
             </div>
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Home Latitude</label>
+              <input id="prof-home-lat" type="number" step="any" min="-90" max="90" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Home Longitude</label>
+              <input id="prof-home-lng" type="number" step="any" min="-180" max="180" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
+            </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-bold uppercase theme-text-muted mb-1">Allergies / Medical Conditions</label>
               <input id="prof-allergies" type="text" class="w-full h-11 px-3.5 rounded-xl border theme-border bg-white" />
@@ -1060,7 +1056,7 @@
               <textarea id="prof-routine" rows="3" class="w-full p-3.5 rounded-xl border theme-border bg-white"></textarea>
             </div>
             <div class="sm:col-span-2 flex items-center justify-between pt-2">
-              <span class="text-xs theme-text-muted" id="profile-saved-hint">Encrypted locally with AES-GCM</span>
+              <span class="text-xs theme-text-muted" id="profile-saved-hint">Saved securely to your account</span>
               <button type="submit" class="h-12 px-6 rounded-xl theme-primary-btn font-bold text-sm">Save Patient Details</button>
             </div>
           </form>
@@ -1071,16 +1067,8 @@
       <div id="tab-admin" class="tab-panel hidden space-y-6">
         <div class="theme-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 class="text-2xl font-extrabold" data-i18n="admin_title">App Creator SQL Audit &amp; Encrypted Sync</h2>
-            <p class="text-sm theme-text-muted">Inspect who has logged in, review encrypted offline sync queue, and export SQL / JSON records.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="sync-now-btn" type="button" class="h-10 px-4 rounded-xl theme-primary-btn text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Sync Encrypted Queue (<span id="sync-queue-count">0</span>)
-            </button>
-            <button id="export-sql-btn" type="button" class="h-10 px-4 rounded-xl border theme-border bg-white text-xs font-bold">
-              Download SQL Dump (.sql)
-            </button>
+            <h2 class="text-2xl font-extrabold" data-i18n="admin_title">Owner Login Audit</h2>
+            <p class="text-sm theme-text-muted">This owner-only view shows recent sign-in events. Database credentials and raw database access are never exposed in the app.</p>
           </div>
         </div>
 
@@ -1102,10 +1090,6 @@
           </div>
         </div>
 
-        <div class="theme-card rounded-3xl p-6">
-          <h3 class="text-lg font-extrabold mb-2">Encrypted Local Storage Preview (AES-GCM Ciphertext)</h3>
-          <pre id="encrypted-preview" class="p-4 rounded-2xl bg-slate-900 text-emerald-300 text-xs overflow-x-auto max-h-48"></pre>
-        </div>
       </div>
     </section>
   </main>
@@ -1127,7 +1111,7 @@
           </div>
           <div>
             <h3 class="text-base sm:text-lg font-extrabold">SmritiAI Care Assistant</h3>
-            <p class="text-xs theme-text-muted">Personal Memory, Pill, Route &amp; Care Guide</p>
+            <p class="text-xs theme-text-muted">General care and wellbeing guidance</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -1136,13 +1120,15 @@
         </div>
       </div>
 
+      <p class="px-4 pt-2 text-xs theme-text-muted">Your message is sent to Groq for a reply. Avoid entering identifying or sensitive medical details. SmritiAI cannot access your saved profile.</p>
+
       <!-- Quick Prompt Chips -->
       <div class="px-4 py-2.5 border-b theme-border flex items-center gap-2 overflow-x-auto bg-white">
-        <button type="button" data-ai-prompt="What should I do next?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">✨ What should I do next?</button>
-        <button type="button" data-ai-prompt="Did I take my medicines?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">💊 My Medicines</button>
-        <button type="button" data-ai-prompt="Where am I? Guide me home" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">📍 Guide Me Home</button>
-        <button type="button" data-ai-prompt="How is my memory score?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🧠 Memory Score</button>
-        <button type="button" data-ai-prompt="I feel confused, help me calm down" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🌿 Calm &amp; Orientation</button>
+        <button type="button" data-ai-prompt="Suggest a gentle activity I could do next." class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">✨ What can I do next?</button>
+        <button type="button" data-ai-prompt="What are some practical ways to remember a medication schedule?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">💊 Medication reminders</button>
+        <button type="button" data-ai-prompt="How can I safely open walking directions to my saved home address?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">📍 Directions help</button>
+        <button type="button" data-ai-prompt="What are some gentle activities that can support memory practice?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🧠 Memory activities</button>
+        <button type="button" data-ai-prompt="I feel confused. Can you suggest a calm grounding exercise?" class="ai-chip px-3 py-1.5 rounded-full theme-soft border theme-border text-xs font-bold whitespace-nowrap hover:opacity-80">🌿 Calm &amp; grounding</button>
       </div>
 
       <!-- Chat Thread -->
@@ -1153,7 +1139,7 @@
         <button id="ai-mic-btn" type="button" class="h-12 w-12 rounded-2xl theme-soft border theme-border flex items-center justify-center shrink-0 hover:opacity-80" title="Speak Question">
           <i data-lucide="mic" class="w-5 h-5"></i>
         </button>
-        <input id="ai-chat-input" type="text" placeholder="Ask about pills, route home, games, or today's plan..." class="flex-1 h-12 px-4 rounded-2xl border theme-border bg-white text-sm focus:outline-none" />
+        <input id="ai-chat-input" type="text" placeholder="Ask a general care or wellbeing question..." class="flex-1 h-12 px-4 rounded-2xl border theme-border bg-white text-sm focus:outline-none" />
         <button type="submit" class="h-12 px-5 rounded-2xl theme-primary-btn font-bold text-sm shrink-0">Ask</button>
       </form>
     </div>
@@ -1193,8 +1179,8 @@
         locale: 'en-IN',
         nav_home: 'Home', nav_games: '4 AI Games', nav_meds: 'Pills & Alarms',
         nav_location: 'Location & Route', nav_doctors: 'Consult Doctor',
-        nav_caregiver: 'Caregiver & Alerts', nav_profile: 'Patient Details', nav_admin: 'SQL & Sync',
-        auth_badge: 'Offline-First & AES-Encrypted',
+        nav_caregiver: 'Caregiver & Alerts', nav_profile: 'Patient Details', nav_admin: 'Owner Audit',
+        auth_badge: 'Private Server & Secure Login',
         auth_form_kicker: 'A calmer routine starts here',
         auth_form_title: 'Welcome back',
         auth_form_subtitle: 'Your personal care companion is ready.',
@@ -1203,7 +1189,6 @@
         auth_feat_1: '4 Adaptive Cognitive Games (Memory, Attention, Language, Visuospatial)',
         auth_feat_2: 'GPS Safe-Zone & Voice Route Back Home',
         auth_feat_3: 'Smart Pill Alarms, Doctor Directory & Caregiver Alerts',
-        quick_demo_label: '1-Click Demo Login:',
         login_btn: 'Login', signup_btn: 'Sign Up', login_submit: 'Sign In Securely', signup_submit: 'Create Account',
         email_label: 'Email Address', password_label: 'Password', full_name_label: 'Full Name', role_label: 'Role',
         read_aloud: 'Read Aloud', start_training: 'Start Brain Games',
@@ -1215,7 +1200,7 @@
         doctors_title: 'Doctor Consultation & Specialists',
         caregiver_title: 'Caregiver Analytics & Baseline Alerts',
         profile_title: 'Patient Details & Daily Routine',
-        admin_title: 'App Creator SQL Audit & Encrypted Sync',
+        admin_title: 'Owner Login Audit',
         login_success: 'Login Successful! Welcome back,',
         greeting_prefix: 'Namaste'
       },
@@ -1223,8 +1208,8 @@
         locale: 'kn-IN',
         nav_home: 'ಮುಖಪುಟ', nav_games: '4 AI ಆಟಗಳು', nav_meds: 'ಮಾತ್ರೆ ಮತ್ತು ಅಲಾರಾಂ',
         nav_location: 'ಸ್ಥಳ ಮತ್ತು ದಾರಿ', nav_doctors: 'ವೈದ್ಯರ ಸಲಹೆ',
-        nav_caregiver: 'ಆರೈಕೆದಾರರು', nav_profile: 'ರೋಗಿಯ ವಿವರಗಳು', nav_admin: 'SQL ಮತ್ತು ಸಿಂಕ್',
-        auth_badge: 'ಆಫ್‌ಲೈನ್ ಮತ್ತು AES-ಎನ್‌ಕ್ರಿಪ್ಟ್',
+        nav_caregiver: 'ಆರೈಕೆದಾರರು', nav_profile: 'ರೋಗಿಯ ವಿವರಗಳು', nav_admin: 'ಮಾಲೀಕರ ಲಾಗ್',
+        auth_badge: 'ಖಾಸಗಿ ಸರ್ವರ್ ಮತ್ತು ಸುರಕ್ಷಿತ ಲಾಗಿನ್',
         auth_form_kicker: 'ನೆಮ್ಮದಿಯ ದಿನಚರಿ ಇಲ್ಲಿಂದ ಆರಂಭ',
         auth_form_title: 'ಮತ್ತೆ ಸ್ವಾಗತ',
         auth_form_subtitle: 'ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಆರೈಕೆ ಸಂಗಾತಿ ಸಿದ್ಧವಾಗಿದೆ.',
@@ -1233,7 +1218,6 @@
         auth_feat_1: '4 AI ಆಟಗಳು (ಸ್ಮರಣೆ, ಗಮನ, ಭಾಷೆ, ದಿಕ್ಕು-ದೃಶ್ಯ)',
         auth_feat_2: 'GPS ಸುರಕ್ಷಿತ ವಲಯ ಮತ್ತು ಮನೆಗೆ ದಾರಿ',
         auth_feat_3: 'ಮಾತ್ರೆ ಅಲಾರಾಂ, ವೈದ್ಯರ ಪಟ್ಟಿ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
-        quick_demo_label: '1-ಕ್ಲಿಕ್ ಡೆಮೊ ಲಾಗಿನ್:',
         login_btn: 'ಲಾಗಿನ್', signup_btn: 'ನೋಂದಣಿ', login_submit: 'ಸುರಕ್ಷಿತವಾಗಿ ಲಾಗಿನ್ ಆಗಿ', signup_submit: 'ಖಾತೆ ರಚಿಸಿ',
         email_label: 'ಇಮೇಲ್ ವಿಳಾಸ', password_label: 'ಪಾಸ್‌ವರ್ಡ್', full_name_label: 'ಪೂರ್ಣ ಹೆಸರು', role_label: 'ಪಾತ್ರ',
         read_aloud: 'ಗಟ್ಟಿಯಾಗಿ ಓದಿ', start_training: 'ಆಟ ಪ್ರಾರಂಭಿಸಿ',
@@ -1245,7 +1229,7 @@
         doctors_title: 'ವೈದ್ಯರ ಸಮಾಲೋಚನೆ ಮತ್ತು ತಜ್ಞರು',
         caregiver_title: 'ಆರೈಕೆದಾರರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮತ್ತು ಎಚ್ಚರಿಕೆಗಳು',
         profile_title: 'ರೋಗಿಯ ವಿವರಗಳು ಮತ್ತು ದಿನಚರಿ',
-        admin_title: 'ಆ್ಯಪ್ ಕ್ರಿಯೇಟರ್ SQL ಲಾಗ್ ಮತ್ತು ಸಿಂಕ್',
+        admin_title: 'ಮಾಲೀಕರ ಲಾಗಿನ್ ಲಾಗ್',
         login_success: 'ಲಾಗಿನ್ ಯಶಸ್ವಿಯಾಗಿದೆ! ಸ್ವಾಗತ,',
         greeting_prefix: 'ನಮಸ್ಕಾರ'
       },
@@ -1253,8 +1237,8 @@
         locale: 'hi-IN',
         nav_home: 'होम', nav_games: '4 AI खेल', nav_meds: 'दवा और अलार्म',
         nav_location: 'लोकेशन और रास्ता', nav_doctors: 'डॉक्टर सलाह',
-        nav_caregiver: 'केयरगिवर अलर्ट', nav_profile: 'रोगी विवरण', nav_admin: 'SQL और सिंक',
-        auth_badge: 'ऑफलाइन और AES-एन्क्रिप्टेड',
+        nav_caregiver: 'केयरगिवर अलर्ट', nav_profile: 'रोगी विवरण', nav_admin: 'मालिक लॉग',
+        auth_badge: 'निजी सर्वर और सुरक्षित लॉगिन',
         auth_form_kicker: 'सुकून भरी दिनचर्या यहीं से शुरू',
         auth_form_title: 'वापस स्वागत है',
         auth_form_subtitle: 'आपका निजी देखभाल साथी तैयार है।',
@@ -1263,7 +1247,6 @@
         auth_feat_1: '4 अनुकूली AI खेल (स्मृति, ध्यान, भाषा, स्थानिक)',
         auth_feat_2: 'GPS सुरक्षित क्षेत्र और घर लौटने का रास्ता',
         auth_feat_3: 'दवा अलार्म, डॉक्टर सूची और केयरगिवर अलर्ट',
-        quick_demo_label: '1-क्लिक डेमो लॉगिन:',
         login_btn: 'लॉगिन', signup_btn: 'साइन अप', login_submit: 'सुरक्षित लॉगिन करें', signup_submit: 'खाता बनाएं',
         email_label: 'ईमेल पता', password_label: 'पासवर्ड', full_name_label: 'पूरा नाम', role_label: 'भूमिका',
         read_aloud: 'पढ़कर सुनाएं', start_training: 'खेल शुरू करें',
@@ -1275,7 +1258,7 @@
         doctors_title: 'डॉक्टर परामर्श और विशेषज्ञ',
         caregiver_title: 'केयरगिवर डैशबोर्ड और अलर्ट',
         profile_title: 'रोगी विवरण और दिनचर्या',
-        admin_title: 'ऐप क्रिएटर SQL लॉग और सिंक',
+        admin_title: 'मालिक लॉगिन लॉग',
         login_success: 'लॉगिन सफल! स्वागत है,',
         greeting_prefix: 'नमस्ते'
       },
@@ -1283,8 +1266,8 @@
         locale: 'ta-IN',
         nav_home: 'முகப்பு', nav_games: '4 AI விளையாட்டு', nav_meds: 'மாத்திரை அலாரம்',
         nav_location: 'இடம் & வழி', nav_doctors: 'மருத்துவர்',
-        nav_caregiver: 'பராமரிப்பாளர்', nav_profile: 'நோயாளி விவரம்', nav_admin: 'SQL & ஒத்திசைவு',
-        auth_badge: 'ஆஃப்லைன் & AES-பாதுகாப்பு',
+        nav_caregiver: 'பராமரிப்பாளர்', nav_profile: 'நோயாளி விவரம்', nav_admin: 'உரிமையாளர் பதிவு',
+        auth_badge: 'தனிப்பட்ட சேவையகம் மற்றும் பாதுகாப்பான உள்நுழைவு',
         auth_form_kicker: 'அமைதியான தினசரி பராமரிப்பு இங்கே தொடங்குகிறது',
         auth_form_title: 'மீண்டும் வருக',
         auth_form_subtitle: 'உங்கள் தனிப்பட்ட பராமரிப்புத் துணை தயார்.',
@@ -1293,7 +1276,6 @@
         auth_feat_1: '4 AI விளையாட்டுகள் (நினைவு, கவனம், மொழி, இடம்)',
         auth_feat_2: 'GPS பாதுகாப்பு வளையம் & வீட்டு வழி',
         auth_feat_3: 'மாத்திரை அலாரம், மருத்துவர் பட்டியல் & எச்சரிக்கை',
-        quick_demo_label: '1-கிளிக் டெமோ உள்நுழைவு:',
         login_btn: 'உள்நுழை', signup_btn: 'பதிவு செய்', login_submit: 'பாதுகாப்பாக உள்நுழைக', signup_submit: 'கணக்கு உருவாக்கு',
         email_label: 'மின்னஞ்சல்', password_label: 'கடவுச்சொல்', full_name_label: 'முழு பெயர்', role_label: 'பங்கு',
         read_aloud: 'உரக்கப் படி', start_training: 'விளையாட்டைத் தொடங்கு',
@@ -1305,71 +1287,51 @@
         doctors_title: 'மருத்துவர் ஆலோசனை & நிபுணர்கள்',
         caregiver_title: 'பராமரிப்பாளர் டாஷ்போர்டு & எச்சரிக்கைகள்',
         profile_title: 'நோயாளி விவரங்கள் & தினசரி வழக்கம்',
-        admin_title: 'SQL தணிக்கை & மறைகுறியாக்க ஒத்திசைவு',
+        admin_title: 'உரிமையாளர் உள்நுழைவு பதிவு',
         login_success: 'உள்நுழைவு வெற்றி! நல்வரவு,',
         greeting_prefix: 'வணக்கம்'
       }
     };
 
     // ===================== STATE & SEED DATA =====================
-    const STORAGE_KEY = 'smriticare_encrypted_v1';
+    const API_BASE_URL = window.SMRITICARE_API_BASE_URL ||
+      (window.location.protocol !== 'file:' ? window.location.origin : '');
+    let authToken = null;
+    let stateSaveChain = Promise.resolve();
+    let serverChecked = false;
     const DEFAULT_STATE = {
       lang: 'en',
       theme: 'sage',
-      online: true,
+      online: false,
       currentUser: null,
       aiLevel: 3,
       sessionMinutes: 5,
-      users: [
-        { id: 1, name: 'Raghavendra Rao', email: 'patient@smriticare.in', password: 'care123', role: 'Patient' },
-        { id: 2, name: 'Ananya Rao', email: 'caregiver@smriticare.in', password: 'care123', role: 'Caregiver' },
-        { id: 3, name: 'App Creator (Admin)', email: 'creator@smriticare.in', password: 'admin123', role: 'App Creator' }
-      ],
-      loginLogs: [
-        { name: 'Raghavendra Rao', email: 'patient@smriticare.in', role: 'Patient', timestamp: '2026-12-14 08:15:10', status: 'SUCCESS' },
-        { name: 'Ananya Rao', email: 'caregiver@smriticare.in', role: 'Caregiver', timestamp: '2026-12-14 09:02:44', status: 'SUCCESS' }
-      ],
       patientProfile: {
-        name: 'Raghavendra Rao',
-        age: 72,
-        bloodGroup: 'O+',
-        phone: '+91 98450 11223',
-        address: '14, Temple Road, Muddenahalli, Chickballapur 562101',
-        allergies: 'Penicillin (Mild)',
-        routine: '06:30 Morning Walk, 08:00 Breakfast & Donepezil, 13:30 Lunch, 17:00 Cognitive Games, 21:00 Sleep'
+        name: '',
+        age: '',
+        bloodGroup: '',
+        phone: '',
+        address: '',
+        allergies: '',
+        routine: ''
       },
-      medications: [
-        { id: 1, name: 'Donepezil 5mg', time: '08:00', dose: '1 Tablet', note: 'After breakfast with water', taken: true },
-        { id: 2, name: 'Memantine 10mg', time: '14:00', dose: '1 Tablet', note: 'After lunch', taken: false },
-        { id: 3, name: 'Vitamin B12 + Omega-3', time: '20:30', dose: '1 Capsule', note: 'After dinner', taken: false }
-      ],
+      medications: [],
       doctors: [
         { id: 1, name: 'Dr. Kavitha Deshmukh', spec: 'Neurologist', hospital: 'NIMHANS Memory Clinic, Bengaluru', langs: 'English, Kannada, Hindi', avail: 'Mon–Fri • 10:00 AM – 4:00 PM', fee: '₹700 (Video / Clinic)' },
         { id: 2, name: 'Dr. Suresh Kulkarni', spec: 'Geriatric Psychiatrist', hospital: 'Chickballapur District Care Center', langs: 'Kannada, English, Telugu', avail: 'Tue, Thu, Sat • 11:00 AM – 3:00 PM', fee: '₹500 (Teleconsult)' },
         { id: 3, name: 'Dr. Meenakshi Iyer', spec: 'Cognitive Therapist', hospital: 'Arogya Neuro Rehab, Muddenahalli', langs: 'English, Tamil, Kannada', avail: 'Daily • 9:30 AM – 5:00 PM', fee: '₹450 (Home / Video)' },
         { id: 4, name: 'Dr. Rajeshwar Hegde', spec: 'General Physician', hospital: 'VIAT Health Wing, Muddenahalli', langs: 'Kannada, Hindi, English', avail: 'Mon–Sat • 8:30 AM – 1:30 PM', fee: '₹300 (Clinic)' }
       ],
-      appointments: [
-        { id: 101, doctorName: 'Dr. Kavitha Deshmukh', spec: 'Neurologist', date: '2026-12-18', time: '11:00', reason: 'Quarterly cognitive baseline review' }
-      ],
-      gameSessions: [
-        { id: 1, game: 'Memory', title: 'Smriti Match', score: 85, accuracy: 85, reactionMs: 1450, memorySpan: 4, level: 2, timestamp: 'Dec 10, 10:15' },
-        { id: 2, game: 'Attention', title: 'Focus Pulse', score: 88, accuracy: 88, reactionMs: 1320, memorySpan: 4, level: 2, timestamp: 'Dec 11, 17:05' },
-        { id: 3, game: 'Language', title: 'Word Bridge', score: 90, accuracy: 90, reactionMs: 1210, memorySpan: 5, level: 3, timestamp: 'Dec 12, 16:40' },
-        { id: 4, game: 'Visuospatial', title: 'Pathfinder Grid', score: 86, accuracy: 86, reactionMs: 1380, memorySpan: 5, level: 3, timestamp: 'Dec 13, 17:10' },
-        { id: 5, game: 'Memory', title: 'Smriti Match', score: 92, accuracy: 92, reactionMs: 1150, memorySpan: 6, level: 3, timestamp: 'Dec 14, 10:30' }
-      ],
-      caregiverAlerts: [
-        { id: 1, severity: 'info', title: 'Baseline Established', detail: 'Personal cognitive baseline set: 88% accuracy, 1302 ms avg reaction, span 5.', time: 'Dec 14, 10:35' }
-      ],
+      appointments: [],
+      gameSessions: [],
+      caregiverAlerts: [],
       location: {
-        homeLat: 13.4070,
-        homeLng: 77.6962,
-        curLat: 13.4073,
-        curLng: 77.6965,
+        homeLat: null,
+        homeLng: null,
+        curLat: null,
+        curLng: null,
         safeRadiusM: 500
       },
-      syncQueue: []
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -1379,65 +1341,66 @@
     let mapMarkers = {};
     let chartAccuracy = null;
     let chartReaction = null;
-    let lastCipherPreview = '';
     let activeAlarmMedId = null;
     let triggeredMinuteKey = '';
 
-    // ===================== WEB CRYPTO AES-GCM ENCRYPTION =====================
-    async function getCryptoKey() {
-      const enc = new TextEncoder();
-      const keyMat = await crypto.subtle.importKey('raw', enc.encode('SmritiCare-VTU-2026-KeyMaterial!'), 'PBKDF2', false, ['deriveKey']);
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: enc.encode('smriticare-salt'), iterations: 10000, hash: 'SHA-256' },
-        keyMat,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
+    async function apiRequest(path, options = {}) {
+      if (!API_BASE_URL) {
+        throw new Error('Set SMRITICARE_API_BASE_URL in api-config.js to your deployed backend URL.');
+      }
+      const headers = { ...(options.headers || {}) };
+      if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+      if (authToken && !headers.Authorization) headers.Authorization = `Bearer ${authToken}`;
+      let response;
+      try {
+        response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}${path}`, { ...options, headers });
+        serverChecked = true;
+        state.online = true;
+      } catch (error) {
+        serverChecked = true;
+        state.online = false;
+        updateNetworkUI();
+        throw new Error('Cannot reach the SmritiCare server. Check your connection and backend URL.');
+      }
+      updateNetworkUI();
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || `Server request failed (${response.status})`);
+      return result;
+    }
+
+    async function saveUserState() {
+      if (!authToken) return;
+      const requestToken = authToken;
+      const savedState = { ...state, currentUser: null };
+      delete savedState.online;
+      delete savedState.users;
+      delete savedState.loginLogs;
+      stateSaveChain = stateSaveChain.catch(() => {}).then(() =>
+        apiRequest('/api/state', {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${requestToken}` },
+          body: JSON.stringify(savedState)
+        })
       );
+      try {
+        await stateSaveChain;
+        return true;
+      } catch (error) {
+        showToast('Could Not Save', error.message, 'error');
+        return false;
+      }
     }
 
-    async function saveEncryptedState() {
-      try {
-        const json = JSON.stringify(state);
-        if (window.crypto && crypto.subtle) {
-          const iv = crypto.getRandomValues(new Uint8Array(12));
-          const key = await getCryptoKey();
-          const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(json));
-          const b64 = btoa(String.fromCharCode(...new Uint8Array(ct)));
-          const ivB64 = btoa(String.fromCharCode(...iv));
-          const payload = JSON.stringify({ iv: ivB64, ct: b64 });
-          localStorage.setItem(STORAGE_KEY, payload);
-          lastCipherPreview = payload;
-        } else {
-          localStorage.setItem(STORAGE_KEY, json);
-          lastCipherPreview = json;
-        }
-      } catch (e) {
-        // Fallback if storage blocked
-      }
-      const prevEl = document.getElementById('encrypted-preview');
-      if (prevEl) prevEl.textContent = lastCipherPreview.slice(0, 1200) + (lastCipherPreview.length > 1200 ? '\n... [AES-256-GCM encrypted payload]' : '');
-    }
-
-    async function loadEncryptedState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.iv && parsed.ct && window.crypto && crypto.subtle) {
-          const key = await getCryptoKey();
-          const iv = Uint8Array.from(atob(parsed.iv), c => c.charCodeAt(0));
-          const ct = Uint8Array.from(atob(parsed.ct), c => c.charCodeAt(0));
-          const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
-          const loaded = JSON.parse(new TextDecoder().decode(pt));
-          state = { ...DEFAULT_STATE, ...loaded };
-          lastCipherPreview = raw;
-        } else {
-          state = { ...DEFAULT_STATE, ...parsed };
-        }
-      } catch (e) {
-        // Keep default state on parse/decrypt error
-      }
+    async function loadUserState(user) {
+      const savedState = await apiRequest('/api/state');
+      state = { ...DEFAULT_STATE, ...savedState, currentUser: user };
+      state.online = true;
+      state.patientProfile = {
+        ...DEFAULT_STATE.patientProfile,
+        ...(savedState.patientProfile || {}),
+        name: (savedState.patientProfile && savedState.patientProfile.name) || user.name
+      };
+      state.location = { ...DEFAULT_STATE.location, ...(savedState.location || {}) };
     }
 
     // ===================== UTILITIES (TOAST, SOUND, SPEECH) =====================
@@ -1527,32 +1490,23 @@
     function updateNetworkUI() {
       const badge = document.getElementById('online-badge');
       const label = document.getElementById('online-label');
-      const btnLabel = document.getElementById('network-btn-label');
+      if (!serverChecked) {
+        badge.classList.add('hidden');
+        return;
+      }
+      badge.classList.remove('hidden');
       if (state.online) {
         badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        label.textContent = 'Online & Encrypted';
-        btnLabel.textContent = 'Test Offline';
+        label.textContent = 'Private server';
       } else {
         badge.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        label.textContent = 'Offline Mode (Local AES)';
-        btnLabel.textContent = 'Go Online';
+        label.textContent = 'Server unavailable';
       }
-      document.getElementById('sync-queue-count').textContent = state.syncQueue.length;
     }
 
     // ===================== AUTHENTICATION =====================
-    function handleLoginSuccess(user) {
-      state.currentUser = { name: user.name, email: user.email, role: user.role };
-      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
-      state.loginLogs.unshift({
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        timestamp: nowStr,
-        status: 'SUCCESS'
-      });
-      queueSyncItem('LOGIN_EVENT', { email: user.email, role: user.role, timestamp: nowStr });
-      saveEncryptedState();
+    async function handleLoginSuccess(user) {
+      await loadUserState(user);
 
       document.getElementById('auth-view').classList.add('hidden');
       document.getElementById('app-shell').classList.remove('hidden');
@@ -1562,6 +1516,7 @@
       document.getElementById('ai-fab-btn').classList.remove('hidden');
       document.getElementById('header-user-name').textContent = user.name;
       document.getElementById('header-user-role').textContent = user.role;
+      document.querySelector('[data-tab="admin"]').classList.toggle('hidden', user.role !== 'App Creator');
 
       const msg = `${I18N[state.lang].login_success} ${user.name} (${user.role})`;
       document.getElementById('login-success-text').textContent = msg;
@@ -1576,6 +1531,10 @@
 
     // ===================== NAVIGATION =====================
     function switchTab(tabId) {
+      if (tabId === 'admin' && (!state.currentUser || state.currentUser.role !== 'App Creator')) {
+        showToast('Owner access required', 'The audit area is available only to the app owner.', 'error');
+        return;
+      }
       activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
@@ -1594,22 +1553,7 @@
       if (tabId === 'games') startSelectedGame();
     }
 
-    // ===================== ADAPTIVE AI ENGINE & LOGGING =====================
-    function queueSyncItem(type, data) {
-      state.syncQueue.push({
-        id: Date.now() + Math.floor(Math.random() * 1000),
-        type,
-        encryptedPayload: btoa(unescape(encodeURIComponent(JSON.stringify(data)))).slice(0, 48) + '...',
-        createdAt: new Date().toLocaleTimeString(),
-        synced: state.online
-      });
-      if (state.online) {
-        // Auto-mark synced when online
-        state.syncQueue = state.syncQueue.filter(q => !q.synced);
-      }
-      updateNetworkUI();
-    }
-
+    // ===================== ADAPTIVE AI ENGINE =====================
     function recordGamePerformance(gameDomain, title, accuracy, reactionMs, memorySpan) {
       const entry = {
         id: Date.now(),
@@ -1653,8 +1597,7 @@
         showToast('Caregiver Alert Triggered', 'Score dropped below personal baseline.', 'warn');
       }
 
-      queueSyncItem('GAME_SESSION', entry);
-      saveEncryptedState();
+      saveUserState();
       renderHome();
       renderCaregiverAlerts();
       document.getElementById('games-ai-level').textContent = state.aiLevel;
@@ -1967,14 +1910,14 @@
         btn.addEventListener('click', () => {
           const id = Number(btn.getAttribute('data-toggle-med'));
           const med = state.medications.find(x => x.id === id);
-          if (med) { med.taken = !med.taken; saveEncryptedState(); renderMeds(); renderHome(); }
+          if (med) { med.taken = !med.taken; saveUserState(); renderMeds(); renderHome(); }
         });
       });
       list.querySelectorAll('[data-del-med]').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = Number(btn.getAttribute('data-del-med'));
           state.medications = state.medications.filter(x => x.id !== id);
-          saveEncryptedState(); renderMeds(); renderHome();
+          saveUserState(); renderMeds(); renderHome();
         });
       });
       lucide.createIcons();
@@ -1991,6 +1934,16 @@
 
     function initOrRefreshMap() {
       const { homeLat, homeLng, curLat, curLng, safeRadiusM } = state.location;
+      const mapElement = document.getElementById('patient-map');
+      if (!window.L) {
+        mapElement.textContent = 'The map tiles could not be loaded. Use Open Route in Google Maps instead.';
+        updateLocationStatusUI();
+        return;
+      }
+      if (!Number.isFinite(curLat) || !Number.isFinite(curLng)) {
+        updateLocationStatusUI();
+        return;
+      }
       if (!mapInstance) {
         mapInstance = L.map('patient-map').setView([curLat, curLng], 15);
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
@@ -2000,9 +1953,22 @@
         mapInstance.invalidateSize();
       }
       Object.values(mapMarkers).forEach(layer => mapInstance.removeLayer(layer));
+      mapMarkers = {};
+      if (!Number.isFinite(homeLat) || !Number.isFinite(homeLng)) {
+        mapMarkers.patient = L.marker([curLat, curLng]).addTo(mapInstance);
+        const patientPopup = document.createElement('span');
+        patientPopup.textContent = `${state.patientProfile.name || 'Current user'} — current location`;
+        mapMarkers.patient.bindPopup(patientPopup).openPopup();
+        mapInstance.setView([curLat, curLng], 15);
+        updateLocationStatusUI();
+        return;
+      }
       mapMarkers.circle = L.circle([homeLat, homeLng], { radius: safeRadiusM, color: '#059669', fillOpacity: 0.12 }).addTo(mapInstance);
       mapMarkers.home = L.marker([homeLat, homeLng]).addTo(mapInstance).bindPopup('<b>Home Safe Zone</b>');
-      mapMarkers.patient = L.marker([curLat, curLng]).addTo(mapInstance).bindPopup(`<b>${state.patientProfile.name}</b><br>Current Location`).openPopup();
+      mapMarkers.patient = L.marker([curLat, curLng]).addTo(mapInstance);
+      const patientPopup = document.createElement('span');
+      patientPopup.textContent = `${state.patientProfile.name || 'Current user'} — current location`;
+      mapMarkers.patient.bindPopup(patientPopup).openPopup();
       mapMarkers.route = L.polyline([[curLat, curLng], [homeLat, homeLng]], { color: '#2563eb', weight: 4, dashArray: '8, 8' }).addTo(mapInstance);
       mapInstance.fitBounds([[homeLat, homeLng], [curLat, curLng]], { padding: [45, 45], maxZoom: 16 });
       updateLocationStatusUI();
@@ -2010,26 +1976,54 @@
 
     function updateLocationStatusUI() {
       const { homeLat, homeLng, curLat, curLng, safeRadiusM } = state.location;
+      const statusText = document.getElementById('geofence-status-text');
+      const coordsEl = document.getElementById('geofence-coords');
+      const routeDistance = document.getElementById('route-distance-text');
+      const routeSteps = document.getElementById('route-steps-list');
+      if (!Number.isFinite(curLat) || !Number.isFinite(curLng)) {
+        statusText.textContent = 'Tap “Use My Live GPS” to show your location';
+        coordsEl.textContent = 'Current location unavailable';
+        routeDistance.textContent = 'Location permission is needed for routing';
+        routeSteps.replaceChildren();
+        document.getElementById('kpi-safety').textContent = 'Location unavailable';
+        document.getElementById('kpi-dist-home').textContent = '—';
+        return;
+      }
+      coordsEl.textContent = `Lat: ${curLat.toFixed(5)}, Lng: ${curLng.toFixed(5)}`;
+      if (!Number.isFinite(homeLat) || !Number.isFinite(homeLng)) {
+        statusText.textContent = 'Add home coordinates in Patient Details';
+        routeDistance.textContent = 'Set home coordinates to calculate the safe zone';
+        routeSteps.replaceChildren();
+        document.getElementById('kpi-safety').textContent = 'Home location not set';
+        document.getElementById('kpi-dist-home').textContent = '—';
+        return;
+      }
       const dist = haversineMeters(homeLat, homeLng, curLat, curLng);
       const inside = dist <= safeRadiusM;
       const card = document.getElementById('geofence-status-card');
-      const statusText = document.getElementById('geofence-status-text');
       card.className = inside ? 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200' : 'p-4 rounded-2xl bg-rose-50 border border-rose-300';
       statusText.className = inside ? 'text-lg font-extrabold text-emerald-900 mt-1' : 'text-lg font-extrabold text-rose-900 mt-1';
       statusText.textContent = inside ? `Inside Safe Zone (${safeRadiusM}m)` : `ALERT: Outside Safe Zone (${dist}m away)!`;
-      document.getElementById('geofence-coords').textContent = `Lat: ${curLat.toFixed(4)}, Lng: ${curLng.toFixed(4)}`;
-      document.getElementById('route-distance-text').textContent = `Distance to Home: ${dist} meters`;
-
-      const dirNS = curLat > homeLat ? 'South' : 'North';
-      const dirEW = curLng > homeLng ? 'West' : 'East';
-      document.getElementById('route-steps-list').innerHTML = `
-        <li>Head <b>${dirNS}-${dirEW}</b> along main road for ~${Math.round(dist * 0.7)}m.</li>
-        <li>Look for landmark: <b>${state.patientProfile.address.split(',')[1] || 'Temple Road'}</b>.</li>
-        <li>Arrive safely at <b>Home (${state.patientProfile.address.split(',')[0]})</b>.</li>
-      `;
+      routeDistance.textContent = `Straight-line distance to home: ${dist} meters`;
+      routeSteps.innerHTML = '<li>For turn-by-turn directions, open the route in Google Maps.</li>';
       document.getElementById('kpi-safety').textContent = inside ? 'Inside Safe Zone' : 'Outside Safe Zone!';
       document.getElementById('kpi-safety').className = inside ? 'text-xl font-extrabold mt-1 text-emerald-700' : 'text-xl font-extrabold mt-1 text-rose-700';
       document.getElementById('kpi-dist-home').textContent = `${dist}m from Home`;
+    }
+
+    function openGoogleMapsRoute() {
+      const { homeLat, homeLng, curLat, curLng } = state.location;
+      const hasHomeCoords = Number.isFinite(homeLat) && Number.isFinite(homeLng);
+      const destination = hasHomeCoords
+        ? `${homeLat},${homeLng}`
+        : state.patientProfile.address.trim();
+      if (!destination) {
+        showToast('Home Address Needed', 'Add a home address or coordinates in Patient Details first.', 'warn');
+        return;
+      }
+      const params = new URLSearchParams({ api: '1', destination, travelmode: 'walking' });
+      if (Number.isFinite(curLat) && Number.isFinite(curLng)) params.set('origin', `${curLat},${curLng}`);
+      window.location.href = `https://www.google.com/maps/dir/?${params.toString()}`;
     }
 
     // ===================== DOCTORS & CONSULTATIONS =====================
@@ -2128,18 +2122,24 @@
     function renderHome() {
       const dict = I18N[state.lang] || I18N.en;
       document.getElementById('home-date-str').textContent = new Date().toDateString();
-      document.getElementById('home-greeting').textContent = `${dict.greeting_prefix}, ${state.patientProfile.name}`;
+      const userName = state.patientProfile.name || (state.currentUser && state.currentUser.name);
+      document.getElementById('home-greeting').textContent = userName
+        ? `${dict.greeting_prefix}, ${userName}`
+        : 'Welcome to SmritiCare';
       const avgAcc = state.gameSessions.length
         ? Math.round(state.gameSessions.reduce((s, x) => s + x.accuracy, 0) / state.gameSessions.length)
-        : 85;
+        : 0;
+      document.getElementById('home-ai-summary').textContent = state.gameSessions.length
+        ? `Your recent cognitive activity averages ${avgAcc}% accuracy. Keep practicing at your own pace.`
+        : 'Complete a cognitive game to start building your personal activity history.';
       document.getElementById('kpi-level').innerHTML = `${state.aiLevel} <span class="text-sm font-semibold theme-text-muted">/ 10</span>`;
       document.getElementById('kpi-session-len').textContent = `${state.sessionMinutes} min target session`;
       document.getElementById('kpi-accuracy').textContent = `${avgAcc}%`;
       document.getElementById('kpi-games-count').textContent = `${state.gameSessions.length} sessions logged`;
 
       const nextMed = state.medications.find(m => !m.taken) || state.medications[0];
-      document.getElementById('kpi-next-pill').textContent = nextMed ? nextMed.name : 'All Taken';
-      document.getElementById('kpi-next-pill-time').textContent = nextMed ? nextMed.time : 'Great job!';
+      document.getElementById('kpi-next-pill').textContent = nextMed ? nextMed.name : 'No reminders';
+      document.getElementById('kpi-next-pill-time').textContent = nextMed ? nextMed.time : 'Add a schedule';
 
       document.getElementById('activity-total-badge').textContent = `${state.gameSessions.length} Activities`;
       document.getElementById('home-activity-list').innerHTML = [...state.gameSessions].reverse().map(s => `
@@ -2163,22 +2163,32 @@
       document.getElementById('prof-blood').value = p.bloodGroup;
       document.getElementById('prof-phone').value = p.phone;
       document.getElementById('prof-address').value = p.address;
+      document.getElementById('prof-home-lat').value = state.location.homeLat ?? '';
+      document.getElementById('prof-home-lng').value = state.location.homeLng ?? '';
       document.getElementById('prof-allergies').value = p.allergies;
       document.getElementById('prof-routine').value = p.routine;
     }
 
-    function renderAdmin() {
-      document.getElementById('login-audit-tbody').innerHTML = state.loginLogs.map(l => `
-        <tr>
-          <td class="py-2.5 pr-4 font-bold">${l.name}</td>
-          <td class="py-2.5 pr-4 theme-text-muted">${l.email}</td>
-          <td class="py-2.5 pr-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold theme-soft">${l.role}</span></td>
-          <td class="py-2.5 pr-4 text-xs theme-text-muted">${l.timestamp}</td>
-          <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">${l.status}</span></td>
-        </tr>
-      `).join('');
-      updateNetworkUI();
-      saveEncryptedState();
+    async function renderAdmin() {
+      if (!state.currentUser || state.currentUser.role !== 'App Creator') return;
+      const tbody = document.getElementById('login-audit-tbody');
+      tbody.replaceChildren();
+      try {
+        const logs = await apiRequest('/api/admin/login-logs');
+        logs.forEach(log => {
+          const row = document.createElement('tr');
+          [log.name, log.email, log.role, new Date(log.login_time).toLocaleString(), log.status]
+            .forEach((value, index) => {
+              const cell = document.createElement('td');
+              cell.className = `py-2.5 pr-4 ${index === 0 ? 'font-bold' : 'theme-text-muted'}`;
+              cell.textContent = value || '';
+              row.appendChild(cell);
+            });
+          tbody.appendChild(row);
+        });
+      } catch (error) {
+        showToast('Audit Log Unavailable', error.message, 'error');
+      }
     }
 
     function renderAll() {
@@ -2190,13 +2200,11 @@
       renderDoctors();
       renderCaregiverAlerts();
       renderProfileForm();
-      renderAdmin();
       lucide.createIcons();
     }
 
     // ===================== EVENT WIRING & INIT =====================
     window.addEventListener('DOMContentLoaded', async () => {
-      await loadEncryptedState();
       applyTheme();
       applyLanguage();
       updateNetworkUI();
@@ -2227,59 +2235,69 @@
         document.getElementById('login-form').classList.add('hidden');
       });
 
-      // Demo Login Buttons
-      document.querySelectorAll('.demo-login-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('login-email').value = btn.getAttribute('data-email');
-          document.getElementById('login-password').value = btn.getAttribute('data-pass');
-          document.getElementById('login-form').dispatchEvent(new Event('submit'));
-        });
-      });
-
       // Login Submit
-      document.getElementById('login-form').addEventListener('submit', (e) => {
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('login-email').value.trim().toLowerCase();
         const pass = document.getElementById('login-password').value;
-        const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pass);
         const box = document.getElementById('login-status-box');
-        if (!user) {
+        try {
+          const result = await apiRequest('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password: pass })
+          });
+          authToken = result.token;
+          box.classList.add('hidden');
+          await handleLoginSuccess(result.user);
+        } catch (error) {
           box.className = 'p-3.5 rounded-xl text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200';
-          box.textContent = 'Invalid email or password. Try a demo login button on the left.';
+          box.textContent = error.message;
           box.classList.remove('hidden');
-          return;
+          authToken = null;
         }
-        box.classList.add('hidden');
-        handleLoginSuccess(user);
       });
 
       // Signup Submit
-      document.getElementById('signup-form').addEventListener('submit', (e) => {
+      document.getElementById('signup-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('signup-name').value.trim();
         const email = document.getElementById('signup-email').value.trim().toLowerCase();
         const role = document.getElementById('signup-role').value;
         const password = document.getElementById('signup-password').value;
-        if (state.users.some(u => u.email.toLowerCase() === email)) {
-          showToast('Account Exists', 'Please login with this email.', 'warn');
-          return;
+        try {
+          const result = await apiRequest('/api/signup', {
+            method: 'POST',
+            body: JSON.stringify({ name, email, password, role })
+          });
+          authToken = result.token;
+          await handleLoginSuccess(result.user);
+        } catch (error) {
+          showToast('Could Not Create Account', error.message, 'error');
+          authToken = null;
         }
-        const newUser = { id: Date.now(), name, email, role, password };
-        state.users.push(newUser);
-        if (role === 'Patient') state.patientProfile.name = name;
-        handleLoginSuccess(newUser);
       });
 
       // Logout
-      document.getElementById('logout-btn').addEventListener('click', () => {
-        state.currentUser = null;
-        saveEncryptedState();
+      document.getElementById('logout-btn').addEventListener('click', async () => {
+        await saveUserState();
+        authToken = null;
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
         document.getElementById('app-shell').classList.add('hidden');
         document.getElementById('main-nav').classList.add('hidden');
         document.getElementById('user-header-pill').classList.add('hidden');
         document.getElementById('auth-view').classList.remove('hidden');
         document.getElementById('ai-fab-btn').classList.add('hidden');
         document.getElementById('ai-assistant-modal').classList.add('hidden');
+        document.getElementById('ai-chat-messages').replaceChildren();
+        document.getElementById('login-password').value = '';
+        document.getElementById('login-email').value = '';
+        document.querySelector('[data-tab="admin"]').classList.add('hidden');
+        if (mapInstance) {
+          mapInstance.remove();
+          mapInstance = null;
+          mapMarkers = {};
+          document.getElementById('patient-map').replaceChildren();
+        }
         showToast('Logged Out', 'Session closed safely.', 'info');
       });
 
@@ -2290,24 +2308,18 @@
       // Language & Theme
       document.getElementById('lang-select').addEventListener('change', (e) => {
         state.lang = e.target.value;
-        saveEncryptedState();
+        saveUserState();
         applyLanguage();
         if (activeTab === 'games' && activeGame === 'language') initLanguageGame();
       });
       document.getElementById('theme-select').addEventListener('change', (e) => {
         state.theme = e.target.value;
-        saveEncryptedState();
+        saveUserState();
         applyTheme();
       });
 
       // Voice & Network
       document.getElementById('voice-cmd-btn').addEventListener('click', startVoiceCommand);
-      document.getElementById('toggle-network-btn').addEventListener('click', () => {
-        state.online = !state.online;
-        updateNetworkUI();
-        saveEncryptedState();
-        showToast(state.online ? 'Back Online' : 'Offline Mode Enabled', state.online ? 'Ready to sync encrypted data.' : 'Data is encrypted and queued locally.', 'info');
-      });
 
       // Navigation Tabs & Quick Jumps
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -2335,7 +2347,7 @@
       });
 
       // Meds Form & Alarm Modal
-      document.getElementById('med-form').addEventListener('submit', (e) => {
+      document.getElementById('med-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         state.medications.push({
           id: Date.now(),
@@ -2346,23 +2358,27 @@
           taken: false
         });
         e.target.reset();
-        saveEncryptedState();
         renderMeds();
         renderHome();
-        showToast('Pill Reminder Saved', 'Alarm scheduled.', 'success');
+        if (await saveUserState()) showToast('Pill Reminder Saved', 'Alarm scheduled.', 'success');
       });
       document.getElementById('test-alarm-btn').addEventListener('click', () => {
         const m = state.medications.find(x => !x.taken) || state.medications[0];
         triggerAlarmModal(m ? `Time for ${m.name}` : 'Time for Morning Medicine', m ? `${m.dose} — ${m.note}` : 'Take 1 tablet with water', m ? m.id : null);
       });
-      document.getElementById('alarm-taken-btn').addEventListener('click', () => {
+      document.getElementById('alarm-taken-btn').addEventListener('click', async () => {
+        let saved = true;
         if (activeAlarmMedId) {
           const med = state.medications.find(x => x.id === activeAlarmMedId);
-          if (med) med.taken = true;
-          saveEncryptedState(); renderMeds(); renderHome();
+          if (med) {
+            med.taken = true;
+            saved = await saveUserState();
+            renderMeds();
+            renderHome();
+          }
         }
         document.getElementById('alarm-modal').classList.add('hidden');
-        showToast('Medicine Marked Taken', 'Great job staying on schedule!', 'success');
+        if (saved) showToast('Medicine Marked Taken', 'Great job staying on schedule!', 'success');
       });
       document.getElementById('alarm-snooze-btn').addEventListener('click', () => {
         document.getElementById('alarm-modal').classList.add('hidden');
@@ -2372,48 +2388,30 @@
       // Location Controls
       document.getElementById('use-gps-btn').addEventListener('click', () => {
         if (!navigator.geolocation) {
-          showToast('GPS Unavailable', 'Using Muddenahalli safe-zone coordinates.', 'warn');
+          showToast('GPS Unavailable', 'This device or browser does not support location access.', 'warn');
           return;
         }
-        navigator.geolocation.getCurrentPosition(pos => {
+        navigator.geolocation.getCurrentPosition(async pos => {
           state.location.curLat = pos.coords.latitude;
           state.location.curLng = pos.coords.longitude;
-          saveEncryptedState();
           initOrRefreshMap();
-          showToast('Live GPS Updated', 'Patient marker moved to current GPS.', 'success');
-        }, () => showToast('GPS Permission Denied', 'Showing Muddenahalli reference map.', 'warn'));
-      });
-      document.getElementById('sim-wander-btn').addEventListener('click', () => {
-        state.location.curLat = state.location.homeLat + 0.0085;
-        state.location.curLng = state.location.homeLng + 0.0062;
-        state.caregiverAlerts.unshift({
-          id: Date.now(), severity: 'high',
-          title: 'Geofence Wander Alert',
-          detail: `${state.patientProfile.name} moved outside the 500m Home Safe Zone. Voice route-home activated.`,
-          time: new Date().toLocaleTimeString()
+          if (await saveUserState()) showToast('Live GPS Updated', 'Patient marker moved to current GPS.', 'success');
+        }, () => showToast('GPS Permission Denied', 'Allow location access in device settings and try again.', 'warn'), {
+          enableHighAccuracy: true,
+          maximumAge: 0,
+          timeout: 15000
         });
-        saveEncryptedState();
-        initOrRefreshMap();
-        renderCaregiverAlerts();
-        playTone(620, 0.25);
-        showToast('Safe-Zone Alert!', 'Patient wandered outside 500m radius.', 'error');
       });
-      document.getElementById('return-home-sim-btn').addEventListener('click', () => {
-        state.location.curLat = state.location.homeLat + 0.0003;
-        state.location.curLng = state.location.homeLng + 0.0003;
-        saveEncryptedState();
-        initOrRefreshMap();
-        showToast('Returned Home', 'Patient is back inside the Safe Zone.', 'success');
-      });
+      document.getElementById('open-google-maps-btn').addEventListener('click', openGoogleMapsRoute);
       document.getElementById('guide-home-voice-btn').addEventListener('click', () => {
         const dist = document.getElementById('route-distance-text').textContent;
-        speakText(`${dist}. Follow the blue path on your screen back to ${state.patientProfile.address}.`);
+        speakText(`${dist}. Open the route in Google Maps for turn-by-turn directions.`);
       });
 
       // Doctors & Booking
       document.getElementById('doc-spec-filter').addEventListener('change', renderDoctors);
       document.getElementById('close-booking-modal').addEventListener('click', () => document.getElementById('booking-modal').classList.add('hidden'));
-      document.getElementById('booking-form').addEventListener('submit', (e) => {
+      document.getElementById('booking-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const doc = state.doctors.find(d => d.id === Number(document.getElementById('book-doc-id').value));
         const date = document.getElementById('book-date').value;
@@ -2421,9 +2419,8 @@
         const reason = document.getElementById('book-reason').value.trim();
         state.appointments.unshift({ id: Date.now(), doctorName: doc.name, spec: doc.spec, date, time, reason });
         document.getElementById('booking-modal').classList.add('hidden');
-        saveEncryptedState();
         renderDoctors();
-        showToast('Consultation Booked', `Reminder set for ${doc.name} on ${date} at ${time}.`, 'success');
+        if (await saveUserState()) showToast('Consultation Booked', `Reminder set for ${doc.name} on ${date} at ${time}.`, 'success');
       });
 
       // Caregiver Sim Drop
@@ -2433,7 +2430,7 @@
       });
 
       // Patient Profile Save
-      document.getElementById('patient-profile-form').addEventListener('submit', (e) => {
+      document.getElementById('patient-profile-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         state.patientProfile = {
           name: document.getElementById('prof-name').value.trim(),
@@ -2444,22 +2441,13 @@
           allergies: document.getElementById('prof-allergies').value.trim(),
           routine: document.getElementById('prof-routine').value.trim()
         };
-        saveEncryptedState();
+        const homeLat = document.getElementById('prof-home-lat').value;
+        const homeLng = document.getElementById('prof-home-lng').value;
+        state.location.homeLat = homeLat === '' ? null : Number(homeLat);
+        state.location.homeLng = homeLng === '' ? null : Number(homeLng);
         renderHome();
-        showToast('Patient Details Saved', 'Reminders and greetings updated.', 'success');
-      });
-
-      // Admin Sync & SQL Export
-      document.getElementById('sync-now-btn').addEventListener('click', () => {
-        if (!state.online) {
-          showToast('Offline', 'Switch to Online mode to sync encrypted queue.', 'warn');
-          return;
-        }
-        const count = state.syncQueue.length;
-        state.syncQueue = [];
-        saveEncryptedState();
-        updateNetworkUI();
-        showToast('Encrypted Sync Complete', `${count} queued packet(s) synced to server.`, 'success');
+        if (activeTab === 'location') initOrRefreshMap();
+        if (await saveUserState()) showToast('Patient Details Saved', 'Reminders and greetings updated.', 'success');
       });
 
       // ===================== SMRITI AI CARE ASSISTANT =====================
@@ -2506,82 +2494,24 @@
         aiMessagesEl.scrollTop = aiMessagesEl.scrollHeight;
       }
 
-      function generateAIResponse(rawQuery) {
-        const q = rawQuery.toLowerCase();
-        const p = state.patientProfile;
-        const pendingMeds = state.medications.filter(m => !m.taken);
-        const takenMeds = state.medications.filter(m => m.taken);
-        const dist = haversineMeters(state.location.homeLat, state.location.homeLng, state.location.curLat, state.location.curLng);
-        const inside = dist <= state.location.safeRadiusM;
-        const avgAcc = state.gameSessions.length
-          ? Math.round(state.gameSessions.reduce((sum, x) => sum + x.accuracy, 0) / state.gameSessions.length)
-          : 85;
-        const nextAppt = state.appointments[0];
-        const prefix = (I18N[state.lang] && I18N[state.lang].greeting_prefix) || 'Namaste';
-
-        if (q.includes('pill') || q.includes('med') || q.includes('tablet') || q.includes('dose') || q.includes('ಮಾತ್ರೆ') || q.includes('दवा')) {
-          if (pendingMeds.length === 0) {
-            return {
-              text: `${prefix} ${p.name}! You have taken all ${takenMeds.length} scheduled medicines today. Great job staying on track!`,
-              action: { label: 'View Pill Schedule', onClick: () => switchTab('meds') }
-            };
-          }
-          const next = pendingMeds[0];
-          return {
-            text: `You have ${pendingMeds.length} pending medicine(s). Next up is ${next.name} (${next.dose}) at ${next.time} — ${next.note || 'with water'}.`,
-            action: { label: 'Open Pills & Alarms', onClick: () => switchTab('meds') }
-          };
+      async function sendAIMessage(prompt) {
+        appendAIMessage('user', prompt);
+        try {
+          const result = await apiRequest('/api/ai/chat', {
+            method: 'POST',
+            body: JSON.stringify({ prompt })
+          });
+          appendAIMessage('ai', result.reply);
+        } catch (error) {
+          showToast('SmritiAI Unavailable', error.message, 'error');
+          appendAIMessage('ai', `I couldn't connect just now. ${error.message}`);
         }
-
-        if (q.includes('where') || q.includes('home') || q.includes('lost') || q.includes('route') || q.includes('loc') || q.includes('ದಾರಿ') || q.includes('घर')) {
-          return {
-            text: inside
-              ? `You are safe! You are ${dist} meters from your home (${p.address}), well inside your ${state.location.safeRadiusM}m Safe Zone.`
-              : `You are ${dist} meters away from your home (${p.address}). Tap below to see the blue path and hear turn-by-turn voice directions back home.`,
-            action: { label: 'Open Route Home Map', onClick: () => switchTab('location') }
-          };
-        }
-
-        if (q.includes('score') || q.includes('game') || q.includes('memory') || q.includes('brain') || q.includes('level')) {
-          return {
-            text: `Your average cognitive accuracy is ${avgAcc}% across ${state.gameSessions.length} sessions, and your Adaptive AI Level is ${state.aiLevel}/10 (${state.sessionMinutes}-min target). Today I recommend playing Pathfinder Grid or Smriti Match!`,
-            action: { label: 'Play 4 AI Games', onClick: () => switchTab('games') }
-          };
-        }
-
-        if (q.includes('doc') || q.includes('appoint') || q.includes('consult')) {
-          return nextAppt
-            ? {
-                text: `Your next consultation is with ${nextAppt.doctorName} (${nextAppt.spec}) on ${nextAppt.date} at ${nextAppt.time} for: ${nextAppt.reason}.`,
-                action: { label: 'Open Doctor Page', onClick: () => switchTab('doctors') }
-              }
-            : {
-                text: `You have no upcoming doctor appointments booked yet. You can browse Neurologists and Cognitive Therapists anytime.`,
-                action: { label: 'Find a Doctor', onClick: () => switchTab('doctors') }
-              };
-        }
-
-        if (q.includes('calm') || q.includes('confus') || q.includes('scared') || q.includes('who am i') || q.includes('help')) {
-          return {
-            text: `${prefix} ${p.name}, take a slow deep breath—you are safe. Today is ${new Date().toDateString()}. Your home is ${p.address}, and your emergency contact is ${p.phone}. Everything is okay.`,
-            action: { label: 'View My Details', onClick: () => switchTab('profile') }
-          };
-        }
-
-        // Default: "What should I do next?"
-        const nextMedStr = pendingMeds.length ? `Next pill: ${pendingMeds[0].name} at ${pendingMeds[0].time}.` : 'All pills for today are taken.';
-        const apptStr = nextAppt ? `Upcoming doctor visit: ${nextAppt.doctorName} on ${nextAppt.date}.` : '';
-        return {
-          text: `${prefix} ${p.name}! Here is your plan: ${nextMedStr} You are ${dist}m from home (${inside ? 'Safe Zone' : 'Outside Safe Zone'}). Your AI brain training is at Level ${state.aiLevel} (${avgAcc}% avg). ${apptStr}`,
-          action: { label: 'Start Brain Game', onClick: () => switchTab('games') }
-        };
       }
 
       function openAIAssistant() {
         aiModal.classList.remove('hidden');
         if (aiMessagesEl.children.length === 0) {
-          const p = state.patientProfile;
-          appendAIMessage('ai', `Namaste ${p.name}! I am SmritiAI, your personal care assistant. Tap any question above or ask me about your pills, route home, brain games, or today's schedule.`);
+          appendAIMessage('ai', 'Namaste! I am SmritiAI, your care companion. Ask me a general question or choose one of the suggestions below.');
         }
         lucide.createIcons();
       }
@@ -2598,9 +2528,7 @@
       document.querySelectorAll('.ai-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           const prompt = chip.getAttribute('data-ai-prompt');
-          appendAIMessage('user', prompt);
-          const reply = generateAIResponse(prompt);
-          setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+          sendAIMessage(prompt);
         });
       });
 
@@ -2610,9 +2538,7 @@
         const q = inp.value.trim();
         if (!q) return;
         inp.value = '';
-        appendAIMessage('user', q);
-        const reply = generateAIResponse(q);
-        setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+        sendAIMessage(q);
       });
 
       document.getElementById('ai-mic-btn').addEventListener('click', () => {
@@ -2627,27 +2553,12 @@
         showToast('SmritiAI Listening...', 'Speak your question now.', 'info');
         rec.onresult = (ev) => {
           const spoken = ev.results[0][0].transcript;
-          appendAIMessage('user', spoken);
-          const reply = generateAIResponse(spoken);
-          setTimeout(() => appendAIMessage('ai', reply.text, reply.action), 220);
+          sendAIMessage(spoken);
         };
         rec.onerror = () => showToast('Voice Stopped', 'Could not hear clearly. Please try again.', 'warn');
         rec.start();
       });
 
-      document.getElementById('export-sql-btn').addEventListener('click', () => {
-        const sqlLines = [
-          '-- SmritiCare Live SQL Audit Export',
-          ...state.loginLogs.map(l => `INSERT INTO login_audit_logs (name, email, role, login_time, status) VALUES ('${l.name}', '${l.email}', '${l.role}', '${l.timestamp}', '${l.status}');`),
-          ...state.gameSessions.map(g => `INSERT INTO game_sessions (domain, title, accuracy, reaction_ms, memory_span, ai_level) VALUES ('${g.game}', '${g.title}', ${g.accuracy}, ${g.reactionMs}, ${g.memorySpan}, ${g.level});`)
-        ].join('\n');
-        const blob = new Blob([sqlLines], { type: 'text/sql' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'smriticare_audit_export.sql';
-        a.click();
-        showToast('SQL Exported', 'Downloaded smriticare_audit_export.sql', 'success');
-      });
     });
   </script>
 </body>
